@@ -1,0 +1,28 @@
+# Phase 4.1 · Tool integrations
+
+**Scope** · Release docs and source reviewed. Installation, MCP discovery, and offline behavior remain untested.
+
+| Setup | [Codebase Index v2.1.3](https://github.com/denfry/codebase-index/tree/v2.1.3) | [Codebase Memory MCP v0.13.0](https://github.com/DeusData/codebase-memory-mcp/tree/v0.13.0) |
+| --- | --- | --- |
+| License | [MIT](https://github.com/denfry/codebase-index/blob/v2.1.3/LICENSE) | [MIT](https://github.com/DeusData/codebase-memory-mcp/blob/v0.13.0/LICENSE) |
+| Install | Python 3.11+ virtual environment, `pip install "codebase-index[mcp]==2.1.3"` | Verify and extract [codebase-memory-mcp-darwin-arm64.tar.gz](https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0) for Apple Silicon |
+| Runtime | Python with MCP extra | Native binary with local coordination daemon |
+| Start | Run `codebase-index index` in the fixture, then [`codebase-index mcp --root <fixture>`](https://github.com/denfry/codebase-index/blob/v2.1.3/docs/MCP.md) | Launch `codebase-memory-mcp` over stdio in the fixture. Check `index_status` before requesting `index_repository` to avoid duplicate indexing. |
+| CLI checks | `codebase-index doctor`, `codebase-index impact packages/shared/index.ts --direction up --depth 1` | `codebase-memory-mcp cli list_projects`, `codebase-memory-mcp cli query_graph --project <id> --query <query>` |
+| Storage | Set [`CBX_DB_PATH`](https://github.com/denfry/codebase-index/blob/v2.1.3/src/codebase_index/mcp/server.py#L80-L85) to a fresh database file for both processes | Set [`CBM_CACHE_DIR`](https://github.com/DeusData/codebase-memory-mcp/blob/v0.13.0/README.md) to a fresh directory outside the fixture |
+| Network | Local by default | Local graph and daemon. Verify external traffic separately. |
+
+Download dependencies before offline checks. Preserve local IPC. Skip agent setup commands and use isolated home directories.
+
+## First query
+
+Which workspace packages directly import `@fixture/shared` in the [fixture](../fixtures/typescript-monorepo/)?
+
+- **Codebase Index** · Request [`impact_of`](https://github.com/denfry/codebase-index/blob/v2.1.3/src/codebase_index/mcp/server.py#L222-L245) with target `packages/shared/index.ts`, direction `up`, depth `1`. Verify that results distinguish imports from other references.
+- **Codebase Memory MCP** · Inspect the indexed nodes and use [`query_graph`](https://github.com/DeusData/codebase-memory-mcp/blob/v0.13.0/README.md) to follow one incoming `IMPORTS` edge. Confirm how workspace aliases resolve before fixing the query.
+
+Map importer files to their nearest workspace manifests and deduplicate package names. Compare against the [answer key](../ROADMAP.md#2-define-the-fixture). Record unsupported semantics separately from wrong answers.
+
+## Measurement
+
+Start timing before the first CLI or server launch with an empty cache. Record time to a query-ready MCP session, including startup. Measure three identical queries separately. Verify the fixture alone was indexed and record the discovered schemas before comparing results.

@@ -41,7 +41,8 @@ Run `npm ci` and `npm test` with Node 24. Client tests use a local test server.
 
 ### 4. Run the comparison
 
-- [ ] Pin both tool versions and discover their MCP operations.
+- [x] Review [release pins, setup, and candidate queries](docs/tool-integrations.md).
+- [ ] Install pinned versions and verify live MCP operations.
 - [ ] Map each tool’s reverse dependency query to unique workspace package names.
 - [ ] Measure cold indexing until ready, then time three identical queries.
 - [ ] Record missing and extra packages per query. Report unsupported operations and execution errors separately.
