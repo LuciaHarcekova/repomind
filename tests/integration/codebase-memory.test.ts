@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
-import { cpSync, mkdtempSync, realpathSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
-import { test } from 'node:test'
+import { test, type TestContext } from 'node:test'
 import { runCli } from '../../src/clients/cli-client.ts'
 import { withMcp } from '../../src/clients/mcp-client.ts'
 
-test('Codebase Memory MCP indexes a disposable fixture and reopens its graph', async t => {
+import { codebaseMemory } from '../../src/adapters/codebase-memory.ts'
+import { withAdapter } from '../../src/adapters/benchmark-adapter.ts'
+
+function fixture(t: TestContext) {
   const home = realpathSync(mkdtempSync(join(tmpdir(), 'repomind-cbm-')))
   t.after(() => rmSync(home, { recursive: true, force: true }))
   const cwd = join(home, 'fixture')
@@ -14,6 +17,11 @@ test('Codebase Memory MCP indexes a disposable fixture and reopens its graph', a
     recursive: true,
     filter: path => basename(path) !== 'node_modules',
   })
+  return { root: cwd, cacheDir: home }
+}
+
+test('Codebase Memory MCP indexes a disposable fixture and reopens its graph', async t => {
+  const { root: cwd, cacheDir: home } = fixture(t)
   const config = {
     command: resolve('.benchmark/cbm/codebase-memory-mcp'),
     args: ['--ui=false'], cwd,
@@ -47,5 +55,44 @@ test('Codebase Memory MCP indexes a disposable fixture and reopens its graph', a
     assert.equal(status.project, indexed.project)
     assert.equal(status.nodes, indexed.nodes)
     assert.equal(status.edges, indexed.edges)
+  })
+})
+
+for (const edge of ['IMPORTS', 'CALLS'] as const) {
+  for (const modified of [false, true]) {
+    test(edge + (modified ? ' without a call' : ' on original workspace'), async t => {
+      const workspace = fixture(t)
+      if (modified) {
+        writeFileSync(join(workspace.root, 'packages/database/index.ts'),
+          "import { normalize } from '@fixture/shared'\nexport function readLabel() { return normalize.name }\n")
+      }
+      await withAdapter(codebaseMemory(edge), workspace, async session => {
+        const cases = [
+          ['shared', modified ? ['components'] : ['components', 'database']],
+          ['components', ['desktop', 'web']],
+          ['database', ['desktop']],
+        ] as const
+        for (const [name, callers] of modified ? cases.slice(0, 1) : cases) {
+          const { result } = await session.query({ kind: 'direct-importers', packageName: '@fixture/' + name })
+          t.diagnostic(name + ' ' + JSON.stringify(result))
+          assert.equal(result.status, edge === 'CALLS' ? 'partial' : 'ok')
+          assert.ok(result.responseBytes > 0)
+          // Pin observed behavior, including the missing workspace IMPORTS edges in 0.13.0.
+          assert.deepEqual(result.packages, edge === 'IMPORTS' ? [] : callers.map(p => '@fixture/' + p))
+        }
+      })
+    })
+  }
+}
+
+test('relative import control', async t => {
+  const workspace = fixture(t)
+  writeFileSync(join(workspace.root, 'packages/database/index.ts'),
+    "import { normalize } from '../shared/index'\nexport function readLabel() { return normalize.name }\n")
+  await withAdapter(codebaseMemory(), workspace, async session => {
+    const { result } = await session.query({ kind: 'direct-importers', packageName: '@fixture/shared' })
+    t.diagnostic(JSON.stringify(result))
+    assert.equal(result.status, 'ok')
+    assert.deepEqual(result.packages, ['@fixture/database'])
   })
 })

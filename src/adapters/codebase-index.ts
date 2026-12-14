@@ -1,25 +1,12 @@
-import { existsSync, globSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { existsSync } from 'node:fs'
+import { join, relative, resolve, sep } from 'node:path'
 import { runCli } from '../clients/cli-client.ts'
 import { connectMcp } from '../clients/mcp-client.ts'
+import { workspacePackages } from './workspace-packages.ts'
 import type { BenchmarkAdapter } from './benchmark-adapter.ts'
 
 const version = '2.1.3'
 const reason = 'One-hop impact includes calls and may miss imports without calls.'
-
-function workspacePackages(root: string) {
-  const read = (file: string) => JSON.parse(readFileSync(join(root, file), 'utf8'))
-  const patterns = read('package.json').workspaces
-  if (!Array.isArray(patterns)) throw new Error('Expected npm workspace patterns')
-  const files = globSync(patterns.map(p => p + '/package.json'), {
-    cwd: root, exclude: ['**/node_modules/**'],
-  })
-  return files.map(file => {
-    const { name, exports } = read(file)
-    if (typeof name !== 'string') throw new Error('Missing package name in ' + file)
-    return { dir: dirname(file), name, entry: exports }
-  }).sort((a, b) => b.dir.length - a.dir.length)
-}
 
 export function codebaseIndex(): BenchmarkAdapter {
   const home = resolve('.benchmark/cbi')

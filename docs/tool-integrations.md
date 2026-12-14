@@ -4,7 +4,7 @@
 
 **Codebase Memory MCP** · Run `npm run setup:cbm` on Apple Silicon, then `npm run check:cbm`. Setup verifies the archive SHA-256 and extracts only the executable. The daemon requires local socket access.
 
-The check indexes a disposable fixture and verifies the same project, root, and graph counts in a second session. Version 0.13.0 exposed 17 operations. The fixture produced 24 nodes, 26 edges, and one unresolved call. Import accuracy remains untested.
+The check indexes a disposable fixture and verifies the same project, root, and graph counts in a second session. Version 0.13.0 exposed 17 operations. The fixture produced 24 nodes, 26 edges, and one unresolved call.
 
 | Setup | [Codebase Index v2.1.3](https://github.com/denfry/codebase-index/tree/v2.1.3) | [Codebase Memory MCP v0.13.0](https://github.com/DeusData/codebase-memory-mcp/tree/v0.13.0) |
 | --- | --- | --- |
@@ -39,6 +39,22 @@ Run `npm run check:cbi` to reproduce with v2.1.3. The [adapter](../src/adapters/
 | shared after database reads `normalize.name` without calling it | components, database | components |
 
 **Partial support.** The original matches came from call edges. The modified fixture retained the import but lost one result. Score this operation separately from exact import queries.
+
+## Codebase Memory results
+
+Run `npm run check:cbm` with v0.13.0. The [adapter](../src/adapters/codebase-memory.ts) queries incoming edges to a single exported file. It reports `CALLS` separately. A successful query can return an incorrect empty set.
+
+| Fixture without node_modules | Expected importers | IMPORTS | CALLS |
+| --- | --- | --- | --- |
+| shared | components, database | None | components, database |
+| components | desktop, web | None | desktop, web |
+| database | desktop | None | desktop |
+| shared when database reads normalize.name | components, database | None | components |
+| Same case with database importing ../shared/index | components, database | database | Untested |
+
+The graph contained no `IMPORTS` edges on the original fixture. Changing the database import from `@fixture/shared` to a relative path recovered that edge. Retest with linked workspaces before generalizing.
+
+Removing `.toUpperCase()` from the heading function reduced unresolved calls from one to zero. Removing `.trim()` alone had no effect.
 
 ## Measurement
 
