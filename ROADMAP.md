@@ -42,6 +42,7 @@ Run `npm ci` and `npm test` with Node 24. Client tests use a local test server.
 ### 4. Run the comparison
 
 - [x] Review [release pins, setup, and candidate queries](docs/tool-integrations.md).
+- [x] Define and test the [adapter contract](src/adapters/benchmark-adapter.ts) for direct workspace imports.
 - [ ] Install pinned versions and verify live MCP operations.
 - [ ] Map each tool’s reverse dependency query to unique workspace package names.
 - [ ] Measure cold indexing until ready, then time three identical queries.
