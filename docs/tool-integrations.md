@@ -25,6 +25,19 @@ Which workspace packages directly import `@fixture/shared` in the [fixture](../f
 
 Map importer files to their nearest workspace manifests and deduplicate package names. Compare against the [answer key](../ROADMAP.md#2-define-the-fixture). Record unsupported semantics separately from wrong answers.
 
+## Codebase Index results
+
+Run `npm run check:cbi` to reproduce with v2.1.3. The [adapter](../src/adapters/codebase-index.ts) supports npm workspaces with a single file export. It maps one-hop impact results to the nearest workspace manifest.
+
+| Target | Expected direct importers | Returned candidates |
+| --- | --- | --- |
+| shared | components, database | components, database |
+| components | desktop, web | desktop, web |
+| database | desktop | desktop |
+| shared after database reads `normalize.name` without calling it | components, database | components |
+
+**Partial support.** The original matches came from call edges. The modified fixture retained the import but lost one result. Score this operation separately from exact import queries.
+
 ## Measurement
 
 Start timing before the first CLI or server launch with an empty cache. Record time to a query-ready MCP session, including startup. Measure three identical queries separately. Verify the fixture alone was indexed and record the discovered schemas before comparing results.
