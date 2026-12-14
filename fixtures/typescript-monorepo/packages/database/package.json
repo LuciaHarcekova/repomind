@@ -1,0 +1,10 @@
+{
+  "name": "@fixture/database",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@fixture/shared": "1.0.0"
+  }
+}

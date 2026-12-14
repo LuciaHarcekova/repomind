@@ -17,7 +17,12 @@ Compare Codebase Index and Codebase Memory MCP through the Model Context Protoco
 
 ### 2. Define the fixture
 
-Each arrow represents a direct TypeScript import between workspace packages.
+- [x] Build the [TypeScript workspace](fixtures/typescript-monorepo/) with five packages.
+- [x] Verify manifest dependencies and runtime imports in an offline temporary copy.
+
+Run `node --test tests/fixture.test.ts` with Node 24 and npm. Index only the fixture directory.
+
+Each arrow represents a direct TypeScript import.
 
 ```text
 desktop → components → shared

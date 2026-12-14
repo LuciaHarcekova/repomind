@@ -1,0 +1,11 @@
+{
+  "name": "@fixture/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@fixture/components": "1.0.0",
+    "@fixture/database": "1.0.0"
+  }
+}
