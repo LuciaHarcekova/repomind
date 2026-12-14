@@ -44,7 +44,7 @@ Run `npm ci` and `npm test` with Node 24. Client tests use a local test server.
 - [x] Review [release pins, setup, and candidate queries](docs/tool-integrations.md).
 - [x] Define and test the [adapter contract](src/adapters/benchmark-adapter.ts) for direct workspace imports.
 - [x] Connect Codebase Index 2.1.3 and verify its live MCP schema and index health.
-- [ ] Install Codebase Memory MCP and verify its MCP operations.
+- [x] Verify Codebase Memory MCP 0.13.0 indexing, query schema, and graph access across sessions.
 - [x] Map Codebase Index impact candidates to workspace packages. [Direct import coverage is partial](docs/tool-integrations.md#codebase-index-results).
 - [ ] Map Codebase Memory MCP reverse imports to workspace packages.
 - [ ] Measure cold indexing until ready, then time three identical queries.

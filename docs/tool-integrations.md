@@ -2,14 +2,16 @@
 
 **Codebase Index** · Verified on Apple Silicon with Python 3.11. Run `npm run setup:cbi` once, then `npm run check:cbi`. Setup downloads the TypeScript parser. The check builds a disposable index, validates the `impact_of` schema and checks index freshness.
 
-**Codebase Memory MCP** · Documentation reviewed. Live verification pending.
+**Codebase Memory MCP** · Run `npm run setup:cbm` on Apple Silicon, then `npm run check:cbm`. Setup verifies the archive SHA-256 and extracts only the executable. The daemon requires local socket access.
+
+The check indexes a disposable fixture and verifies the same project, root, and graph counts in a second session. Version 0.13.0 exposed 17 operations. The fixture produced 24 nodes, 26 edges, and one unresolved call. Import accuracy remains untested.
 
 | Setup | [Codebase Index v2.1.3](https://github.com/denfry/codebase-index/tree/v2.1.3) | [Codebase Memory MCP v0.13.0](https://github.com/DeusData/codebase-memory-mcp/tree/v0.13.0) |
 | --- | --- | --- |
 | License | [MIT](https://github.com/denfry/codebase-index/blob/v2.1.3/LICENSE) | [MIT](https://github.com/DeusData/codebase-memory-mcp/blob/v0.13.0/LICENSE) |
 | Install | Python 3.11+ virtual environment, `pip install "codebase-index[mcp]==2.1.3"` | Verify and extract [codebase-memory-mcp-darwin-arm64.tar.gz](https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0) for Apple Silicon |
 | Runtime | Python with MCP extra | Native binary with local coordination daemon |
-| Start | Run `codebase-index index` in the fixture, then [`codebase-index mcp --root <fixture>`](https://github.com/denfry/codebase-index/blob/v2.1.3/docs/MCP.md) | Launch `codebase-memory-mcp` over stdio in the fixture. Check `index_status` before requesting `index_repository` to avoid duplicate indexing. |
+| Start | Run `codebase-index index` in the fixture, then [`codebase-index mcp --root <fixture>`](https://github.com/denfry/codebase-index/blob/v2.1.3/docs/MCP.md) | Launch `codebase-memory-mcp` over stdio in the fixture. Pass `repo_path` to `index_repository`. Use the returned `project` for `index_status` and `query_graph`. |
 | CLI checks | `codebase-index doctor`, `codebase-index impact packages/shared/index.ts --direction up --depth 1` | `codebase-memory-mcp cli list_projects`, `codebase-memory-mcp cli query_graph --project <id> --query <query>` |
 | Storage | Use the fixture’s `.claude/cache/codebase-index/index.sqlite`. The full CLI build ignores `CBX_DB_PATH`. | Set [`CBM_CACHE_DIR`](https://github.com/DeusData/codebase-memory-mcp/blob/v0.13.0/README.md) to a fresh directory outside the fixture |
 | Network | Local by default | Local graph and daemon. Verify external traffic separately. |
