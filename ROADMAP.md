@@ -47,8 +47,10 @@ Run `npm ci` and `npm test` with Node 24. Client tests use a local test server.
 - [x] Verify Codebase Memory MCP 0.13.0 indexing, query schema, and graph access across sessions.
 - [x] Map Codebase Index impact candidates to workspace packages. [Direct import coverage is partial](docs/tool-integrations.md#codebase-index-results).
 - [x] Map Codebase Memory MCP imports and [test workspace paths separately from calls](docs/tool-integrations.md#codebase-memory-results).
-- [ ] Measure cold indexing until ready, then time three identical queries.
-- [ ] Record missing and extra packages per query. Report unsupported operations and execution errors separately.
+- [x] Measure cold indexing until ready, then time three identical queries.
+- [x] Record missing and extra packages per query. Report unsupported operations and execution errors separately.
+
+Run `npm run benchmark:tools` after [setup](docs/tool-integrations.md). Each run writes JSON under `.benchmark/results/`.
 
 ### 5. Report results
 

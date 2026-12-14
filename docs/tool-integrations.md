@@ -56,6 +56,12 @@ The graph contained no `IMPORTS` edges on the original fixture. Changing the dat
 
 Removing `.toUpperCase()` from the heading function reduced unresolved calls from one to zero. Removing `.trim()` alone had no effect.
 
+## Automated comparison
+
+After both setup scripts, run `npm run benchmark:tools` with local socket access. The runner tests four cases × three query modes × three repetitions. Each mode gets a fresh index per fixture variant.
+
+JSON files under `.benchmark/results/` include fixture hashes, versions, timings, response bytes, and package differences. Only three exact direct-import answers earn a pass. Impact and call candidates remain partial. Execution errors set a nonzero exit code. Incorrect answers are benchmark findings.
+
 ## Measurement
 
 Start timing before the first CLI or server launch with an empty cache. Record time to a query-ready MCP session, including startup. Measure three identical queries separately. Verify the fixture alone was indexed and record the discovered schemas before comparing results.
