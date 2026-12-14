@@ -1,0 +1,53 @@
+# Benchmark roadmap
+
+## Milestone 1 · Compare two tools
+
+**Question** · Which packages directly import `shared`?
+
+Compare Codebase Index and Codebase Memory MCP through the Model Context Protocol (MCP). Use a controlled TypeScript workspace without an AI agent.
+
+### 1. Prepare the repository
+
+- [ ] Accept a local Git repository or HTTPS URL and resolve the requested revision to a commit SHA.
+- [ ] Cache the repository under `.benchmark/` and exclude it from Git.
+- [ ] Create a disposable checkout at the same SHA for each tool.
+- [ ] Verify cleanup after success and failure. Preserve the original checkout and uncommitted changes.
+
+**Acceptance test** · Run twice against the same SHA. Both runs start with identical files. Changes in one checkout never appear in another.
+
+### 2. Define the fixture
+
+Each arrow represents a direct TypeScript import between workspace packages.
+
+```text
+desktop → components → shared
+desktop → database   → shared
+web     → components
+```
+
+Expected direct consumers are `components` and `database`. Count `desktop` and `web` as indirect consumers. Keep the answer key outside indexed files.
+
+### 3. Run the comparison
+
+- [ ] Pin both tool versions and discover their MCP operations.
+- [ ] Map each tool’s reverse dependency query to unique workspace package names.
+- [ ] Measure cold indexing until ready, then time three identical queries.
+- [ ] Record missing and extra packages per query. Report unsupported operations and execution errors separately.
+
+### 4. Report results
+
+Record the fixture SHA, machine, and tool versions. Pass only when all three queries return exactly the expected set.
+
+| Tool | Cold index (s) | Median query (ms) | Missing | Extra | Status |
+| --- | --- | --- | --- | --- | --- |
+| Codebase Index | — | — | — | — | Untested |
+| Codebase Memory MCP | — | — | — | — | Untested |
+
+**Done when** one command prepares both checkouts, runs the comparison, and generates a Markdown report.
+
+## Next milestones
+
+1. Test freshness, persistence, offline use, and resource consumption.
+2. Expand to seven tools and validate the strongest candidates on MongoDB Compass.
+3. Compare agent accuracy, token use, time, and cost against a baseline.
+4. Decide whether to adopt, extend, or build.
