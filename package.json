@@ -13,7 +13,8 @@
     "setup:cbi": "sh scripts/setup-cbi.sh",
     "setup:cbm": "sh scripts/setup-cbm.sh",
     "check:cbm": "node --test tests/integration/codebase-memory.test.ts",
-    "benchmark:tools": "node src/benchmark-tools.ts"
+    "benchmark:tools": "node src/benchmark-tools.ts",
+    "benchmark:report": "node src/reporter.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

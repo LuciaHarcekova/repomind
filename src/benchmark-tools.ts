@@ -1,3 +1,4 @@
+import { writeReport } from './reporter.ts'
 import { createHash } from 'node:crypto'
 import { cpSync, globSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { arch, cpus, platform, release, tmpdir } from 'node:os'
@@ -98,6 +99,7 @@ async function main() {
   const file = '.benchmark/results/' + started.replaceAll(':', '-') + '.json'
   writeFileSync(file, JSON.stringify({ started, machine, repetitions, runs }, null, 2) + '\n')
   console.log(file)
+  console.log(writeReport(file))
 }
 
 if (import.meta.main) await main()

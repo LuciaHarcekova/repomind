@@ -50,18 +50,14 @@ Run `npm ci` and `npm test` with Node 24. Client tests use a local test server.
 - [x] Measure cold indexing until ready, then time three identical queries.
 - [x] Record missing and extra packages per query. Report unsupported operations and execution errors separately.
 
-Run `npm run benchmark:tools` after [setup](docs/tool-integrations.md). Each run writes JSON under `.benchmark/results/`.
+Run `npm run benchmark:tools` after [setup](docs/tool-integrations.md). Each run writes JSON and Markdown under `.benchmark/results/`.
 
 ### 5. Report results
 
-Record the fixture SHA, machine, and tool versions. Pass only when all three queries return exactly the expected set.
+- [x] Generate a Markdown comparison with fixture hashes, machine, versions, timings, and package differences.
+- [x] Keep partial evidence separate from direct imports. Require three exact direct results for a pass.
 
-| Tool | Cold index (s) | Median query (ms) | Missing | Extra | Status |
-| --- | --- | --- | --- | --- | --- |
-| Codebase Index | — | — | — | — | Untested |
-| Codebase Memory MCP | — | — | — | — | Untested |
-
-**Done when** one command prepares both checkouts, runs the comparison, and generates a Markdown report.
+Rebuild the latest report with `npm run benchmark:report` or select a run with `npm run benchmark:report -- <path-to-json>`.
 
 ## Next milestones
 
