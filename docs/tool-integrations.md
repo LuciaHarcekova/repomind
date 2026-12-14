@@ -1,6 +1,8 @@
 # Phase 4.1 · Tool integrations
 
-**Scope** · Release docs and source reviewed. Installation, MCP discovery, and offline behavior remain untested.
+**Codebase Index** · Verified on Apple Silicon with Python 3.11. Run `npm run setup:cbi` once, then `npm run check:cbi`. Setup downloads the TypeScript parser. The check builds a disposable index, validates the `impact_of` schema and checks index freshness.
+
+**Codebase Memory MCP** · Documentation reviewed. Live verification pending.
 
 | Setup | [Codebase Index v2.1.3](https://github.com/denfry/codebase-index/tree/v2.1.3) | [Codebase Memory MCP v0.13.0](https://github.com/DeusData/codebase-memory-mcp/tree/v0.13.0) |
 | --- | --- | --- |
@@ -9,7 +11,7 @@
 | Runtime | Python with MCP extra | Native binary with local coordination daemon |
 | Start | Run `codebase-index index` in the fixture, then [`codebase-index mcp --root <fixture>`](https://github.com/denfry/codebase-index/blob/v2.1.3/docs/MCP.md) | Launch `codebase-memory-mcp` over stdio in the fixture. Check `index_status` before requesting `index_repository` to avoid duplicate indexing. |
 | CLI checks | `codebase-index doctor`, `codebase-index impact packages/shared/index.ts --direction up --depth 1` | `codebase-memory-mcp cli list_projects`, `codebase-memory-mcp cli query_graph --project <id> --query <query>` |
-| Storage | Set [`CBX_DB_PATH`](https://github.com/denfry/codebase-index/blob/v2.1.3/src/codebase_index/mcp/server.py#L80-L85) to a fresh database file for both processes | Set [`CBM_CACHE_DIR`](https://github.com/DeusData/codebase-memory-mcp/blob/v0.13.0/README.md) to a fresh directory outside the fixture |
+| Storage | Use the fixture’s `.claude/cache/codebase-index/index.sqlite`. The full CLI build ignores `CBX_DB_PATH`. | Set [`CBM_CACHE_DIR`](https://github.com/DeusData/codebase-memory-mcp/blob/v0.13.0/README.md) to a fresh directory outside the fixture |
 | Network | Local by default | Local graph and daemon. Verify external traffic separately. |
 
 Download dependencies before offline checks. Preserve local IPC. Skip agent setup commands and use isolated home directories.
