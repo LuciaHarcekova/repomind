@@ -32,14 +32,21 @@ web     → components
 
 Expected direct consumers are `components` and `database`. Count `desktop` and `web` as indirect consumers. Keep the answer key outside indexed files.
 
-### 3. Run the comparison
+### 3. Connect to tools
+
+- [x] Discover MCP operations and schemas, time calls, and close sessions.
+- [x] Run CLI commands, parse JSON, and handle failures and timeouts.
+
+Run `npm ci` and `npm test` with Node 24. Client tests use a local test server.
+
+### 4. Run the comparison
 
 - [ ] Pin both tool versions and discover their MCP operations.
 - [ ] Map each tool’s reverse dependency query to unique workspace package names.
 - [ ] Measure cold indexing until ready, then time three identical queries.
 - [ ] Record missing and extra packages per query. Report unsupported operations and execution errors separately.
 
-### 4. Report results
+### 5. Report results
 
 Record the fixture SHA, machine, and tool versions. Pass only when all three queries return exactly the expected set.
 
