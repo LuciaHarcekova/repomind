@@ -11,7 +11,7 @@ import { measure } from './clients/process.ts'
 
 type Index = ReturnType<typeof codebaseIndex>
 type Memory = ReturnType<typeof codebaseMemory>
-type Tool = { kind: 'impact'; adapter: Index } | { kind: 'imports'; adapter: Memory }
+export type Tool = { kind: 'impact'; adapter: Index } | { kind: 'imports'; adapter: Memory }
 
 const shared = 'packages/shared/index.ts'
 const database = 'packages/database/index.ts'
@@ -44,7 +44,7 @@ function text(value: unknown) {
   return value
 }
 
-async function lookup(tool: Tool, name: string) {
+export async function lookup(tool: Tool, name: string) {
   if (tool.kind === 'impact') {
     const { data, responseBytes } = await tool.adapter.retrieve('find_symbol', { name, exact: true })
     return { files: rows(data.symbols).map(s => text(s.path)), responseBytes }
@@ -72,7 +72,7 @@ export function scoreSource(snippets: { file: string; code: string }[], expected
     sourceBytes: snippets.reduce((n, s) => n + Buffer.byteLength(s.code), 0) }
 }
 
-async function dependencies(tool: Tool, depth: number, reverse: boolean, target = reverse ? shared : desktop) {
+export async function dependencies(tool: Tool, depth: number, reverse: boolean, target = reverse ? shared : desktop) {
   if (!/^[\w./-]+$/.test(target)) throw new Error('Invalid graph path')
   if (tool.kind === 'impact') {
     const { data, responseBytes } = await tool.adapter.retrieve('impact_of', { target, depth, direction: reverse ? 'up' : 'down' })

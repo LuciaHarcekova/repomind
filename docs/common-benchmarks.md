@@ -13,9 +13,9 @@ Run comparable queries against identical [fixtures](../fixtures/README.md). Scor
 | B14–B17 | File edit, rename or deletion, branch switch, uncommitted changes | Time to a correct answer, stale responses | B14–B17 tested |
 | B18 | Restart with an existing index | Correct answers, restart time, rebuild required | MCP sessions tested |
 | B19 | Disable external network access | Local indexing, queries and updates | Tested on macOS |
-| B20 | Two repositories | Cross-repository edges and isolation | Planned |
-| B21–B24 | Cycles, TypeScript aliases, dynamic imports, workspace links | Correct edges per fixture | Linked and unlinked workspaces tested |
-| B25 | Excluded files | Synthetic markers in index or responses | Planned |
+| B20 | Two repositories | Cross-repository edges and isolation | Tested |
+| B21–B24 | Cycles, TypeScript aliases, dynamic imports, workspace links | Correct edges per fixture | Tested |
+| B25 | Excluded files | Ignored symbol in lookup responses | Tested |
 
 ## First experiment · B14
 
@@ -112,3 +112,19 @@ Run `npm run benchmark:retrieval` after [setup](tool-integrations.md). Results g
 | B13 · Locate related heading function | Correct file | Correct file |
 
 Observed 15 December 2026. B11 uses raw `search_code` results versus `get_code_snippet` with the qualified name discovered in B05. Bytes exclude the earlier lookup. These operations serve different purposes. B12 and B13 measure same-session retrieval. Timing alone cannot establish cache reuse.
+
+## Repository boundaries
+
+Run `npm run benchmark:boundaries` after setup. JSON results go to `.benchmark/boundaries/`.
+
+| Probe | Codebase Index 2.1.3 | Codebase Memory 0.13.0 |
+| --- | --- | --- |
+| B20 · Local and sibling definitions | Isolated | Isolated |
+| B20 · Relative import across Git roots | Missing | Missing |
+| B21 · Two-file cycle | Both edges | Both edges |
+| B22 · TypeScript path alias | Found | Found |
+| B23 · Literal dynamic import | Found | Missing |
+| B24 · Linked workspace imports | 2/2 | 0/2 |
+| B25 · Git-ignored function | Hidden | Hidden |
+
+Observed 15 December 2026 on two disposable repositories indexed separately. Codebase Index uses one-hop impact as indirect evidence. Codebase Memory queries IMPORTS. B21 checks edges only. B25 checks symbol visibility only. Stored data and other search endpoints remain unverified.

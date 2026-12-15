@@ -21,7 +21,8 @@
     "benchmark:changes": "node src/workspace-changes.ts",
     "benchmark:offline": "/usr/bin/sandbox-exec -f scripts/offline.sb node src/offline.ts",
     "benchmark:resources": "node src/resources.ts",
-    "benchmark:retrieval": "node src/retrieval.ts"
+    "benchmark:retrieval": "node src/retrieval.ts",
+    "benchmark:boundaries": "node src/boundaries.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"
