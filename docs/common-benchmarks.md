@@ -6,7 +6,7 @@ Run comparable queries against identical [fixtures](../fixtures/README.md). Scor
 
 | IDs | Test | Measure | Current coverage |
 | --- | --- | --- | --- |
-| B01–B04 | Cold start, index storage, memory, CPU | Ready time, disk bytes, peak RAM, CPU time | Ready time includes process startup |
+| B01–B04 | Cold start, index storage, memory, CPU | Ready time, disk bytes, peak RAM, CPU time | Tested on macOS |
 | B05–B08 | Function lookup, direct, transitive and reverse dependencies | Precision, recall, F1, latency | Reverse importers only |
 | B09–B10 | Files and applications affected by a Git diff | Missing and unexpected paths or apps | Planned |
 | B11–B13 | Source retrieval, repeated query, related query | Relevant snippets, bytes, latency change | Repeated query timings only |
@@ -79,3 +79,18 @@ B18 closes and reopens the MCP connection without requesting a rebuild. B19 cove
 On 15 December 2026 all nine package sets matched the reference. Each index timestamp survived reconnection. Impact and calls remain indirect evidence. Timings are single observations. Reconnect includes session shutdown and startup.
 
 Codebase Index used `update --all`. Codebase Memory received another `index_repository` request. These checks cover prepared installations and MCP session restarts. They do not establish automatic refresh, daemon restart, or machine reboot behavior.
+
+## Resource consumption
+
+Run `npm run benchmark:resources` on macOS after [setup](tool-integrations.md). JSON under `.benchmark/resources/` includes individual runs and medians.
+
+Medians of three fresh indexes per tool on the unlinked TypeScript fixture, Apple M2, 15 December 2026.
+
+| Tool | Ready (ms) | Project index (KiB) | Total cache (KiB) | Peak RSS (MiB) | CPU time (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Codebase Index 2.1.3 | 532 | 124 | 124 | 69.7 | 460 |
+| Codebase Memory MCP 0.13.0 | 795 | 3,136 | 3,641 | 42.9 | 690 |
+
+Ready time includes process startup and indexing. Storage counts logical file sizes after shutdown. Total cache includes the project index, auxiliary databases and logs. Installed tools and parser downloads are excluded.
+
+The sampler reads macOS process counters with a 20 ms pause between snapshots. It tracks tool descendants and newly detached Codebase Memory processes matching the local binary. CPU time sums the last observed counters. Peak RSS sums simultaneous resident memory. Sampling can miss short-lived workers and peaks, and shared memory can count more than once. Run without other launches of the same tools. These measurements describe the fixture only.
