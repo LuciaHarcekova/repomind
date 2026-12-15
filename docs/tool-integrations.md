@@ -65,3 +65,19 @@ JSON files under `.benchmark/results/` include fixture hashes, versions, timings
 ## Measurement
 
 Start timing before the first CLI or server launch with an empty cache. Record time to a query-ready MCP session, including startup. Measure three identical queries separately. Verify the fixture alone was indexed and record the discovered schemas before comparing results.
+
+## Adding a third tool
+
+Keep the [adapter lifecycle](../src/adapters/benchmark-adapter.ts), isolated workspaces, CLI and MCP clients, and [scoring rules](../src/evaluator.ts). A new adapter alone cannot join the full suite. Each runner currently selects its own tools.
+
+| Area | Current constraint | Change |
+| --- | --- | --- |
+| [Capabilities](../src/types/capabilities.ts) | Only direct importers are declared. | Map B01–B25 to required operations. Distinguish unsupported operations, partial evidence and failed runs. |
+| [Retrieval](../src/retrieval.ts) and [boundaries](../src/boundaries.ts) | Two concrete adapters determine MCP queries and response parsing. | Move symbol, dependency, snippet and diff translation into adapters. Keep fixtures and scoring shared. |
+| [Resources](../src/resources.ts) | Storage paths and process tracking depend on tool IDs. | Register storage and process information per tool. |
+| [Suite](../src/common-suite.ts) | Six scripts run in sequence without a shared tool selection. | Resolve tool IDs once and pass them to each runner. Create fresh adapters per run. |
+| [Common report](../src/common-report.ts) | Fixed columns and positional version checks assume two tools. | Record selected IDs, versions and modes in the manifest. Match results by ID and mode. |
+
+Treat Codebase Memory Imports and Calls as two modes of one tool. Preserve separate scores. Calls and impact remain indirect evidence for direct imports.
+
+**Readiness check** · Run one tool, both existing tools and a third test adapter in different orders. Verify stable scores, correct version labels and explicit skips for unsupported operations. Reject missing or duplicate results for scheduled probes.

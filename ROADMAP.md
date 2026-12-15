@@ -105,8 +105,22 @@ Resolve and cache once. Call `withCheckout(snapshot, async workspace => …)` fo
 
 The [checkout test](tests/repository-manager.test.ts) runs the same pin three times with a simulated failure in the middle. Each run starts clean and removes its checkout and temporary cache. Staged, unstaged and untracked source files remain intact.
 
+## Phase 8 · Compare seven tools
+
+- [x] 8.1.1 [Review the adapter architecture](docs/tool-integrations.md#adding-a-third-tool).
+- [ ] 8.1.2 Map B01–B25 to required capabilities and evidence.
+- [ ] 8.1.3 Centralise tool registration, versions and query modes.
+- [ ] 8.1.4 Run selected tools across the suite.
+- [ ] 8.1.5 Generate reports for any selection of tools.
+- [ ] 8.2 Integrate TokenSave.
+- [ ] 8.3 Integrate Dependency Cruiser.
+- [ ] 8.4 Integrate CodeGraph MCP.
+- [ ] 8.5 Integrate CodeScale MCP.
+- [ ] 8.6 Integrate CodeGraph.
+- [ ] 8.7 Repeat the comparison and shortlist candidates.
+
 ## Next milestones
 
-1. Expand to seven tools and validate the strongest candidates on MongoDB Compass.
+1. Validate the strongest candidates on MongoDB Compass.
 2. Compare agent accuracy, token use, time, and cost against a baseline.
 3. Decide whether to adopt, extend, or build.
