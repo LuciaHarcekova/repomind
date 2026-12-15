@@ -63,7 +63,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 
 - [x] 5.1 Define [evaluation rules and scoring examples](docs/evaluation.md).
 - [x] 5.2 Generate [reference answers](src/ground-truth.ts) from TypeScript imports and verify linked and unlinked fixtures.
-- [ ] 5.3 Calculate precision, recall, F1, and exact matches.
+- [x] 5.3 Calculate [precision, recall, F1, and exact matches](src/evaluator.ts).
 - [ ] 5.4 Separate direct import evidence from call and impact estimates.
 - [ ] 5.5 Measure consistency, execution success, and latency variation.
 - [ ] 5.6 Expand fixtures, including linked and unlinked workspaces.

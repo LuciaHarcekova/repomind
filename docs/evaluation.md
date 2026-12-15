@@ -33,7 +33,7 @@ Keep individual outcomes. For mixed runs, report errors first, then unsupported 
 
 ## Accuracy
 
-Count correct packages (TP), unexpected packages (FP), and missing packages (FN) per completed answer.
+The [evaluator](../src/evaluator.ts) counts correct packages (TP), unexpected packages (FP), and missing packages (FN) per completed answer. Run `node --test tests/evaluator.test.ts` to verify the examples.
 
 | Metric | Calculation |
 | --- | --- |
