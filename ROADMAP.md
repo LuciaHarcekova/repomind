@@ -20,7 +20,7 @@ Compare Codebase Index and Codebase Memory MCP through the Model Context Protoco
 - [x] Build the [TypeScript workspace](fixtures/typescript-monorepo/) with five packages.
 - [x] Verify manifest dependencies and runtime imports in an offline temporary copy.
 
-Run `node --test tests/fixture.test.ts` with Node 24 and npm. Index only the fixture directory.
+After `npm ci`, run `node --test tests/fixture.test.ts` with Node 24 and npm. Index only the fixture directory.
 
 Each arrow represents a direct TypeScript import.
 
@@ -62,7 +62,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 ## Phase 5 · Correctness evaluation
 
 - [x] 5.1 Define [evaluation rules and scoring examples](docs/evaluation.md).
-- [ ] 5.2 Generate reference answers from TypeScript imports and verify them against the fixture.
+- [x] 5.2 Generate [reference answers](src/ground-truth.ts) from TypeScript imports and verify linked and unlinked fixtures.
 - [ ] 5.3 Calculate precision, recall, F1, and exact matches.
 - [ ] 5.4 Separate direct import evidence from call and impact estimates.
 - [ ] 5.5 Measure consistency, execution success, and latency variation.

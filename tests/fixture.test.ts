@@ -7,6 +7,8 @@ import { basename, dirname, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
+import { groundTruth } from '../src/ground-truth.ts'
+
 const expected = {
   desktop: ['components', 'database'],
   web: ['components'],
@@ -24,6 +26,8 @@ test('workspace manifests and resolved imports match the reference graph', async
   })
   execFileSync('npm', ['ci', '--offline', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: root })
 
+  const graph = groundTruth(root)
+  assert.deepEqual(graph.unresolved, [])
   const edges = new Map<string, Set<string>>()
   const hooks = registerHooks({
     resolve(specifier, context, next) {
@@ -47,6 +51,7 @@ test('workspace manifests and resolved imports match the reference graph', async
     const group = ['desktop', 'web'].includes(name) ? 'apps' : 'packages'
     const manifest = JSON.parse(readFileSync(join(root, group, name, 'package.json'), 'utf8'))
     assert.equal(manifest.name, '@fixture/' + name)
+    assert.deepEqual(graph.direct[manifest.name], deps.map(d => '@fixture/' + d))
     assert.deepEqual(Object.keys(manifest.dependencies ?? {}).sort(), deps.map(d => '@fixture/' + d))
     assert.deepEqual([...(edges.get(name) ?? [])].sort(), deps, name)
   }
