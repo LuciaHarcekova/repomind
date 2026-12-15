@@ -1,12 +1,16 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { scenarios } from '../benchmarks/correctness/scenarios.ts'
 import type { benchmark } from './benchmark-tools.ts'
+
+type WithVariant<T> = T extends unknown ? Omit<T, 'variant'> & { variant: string } : never
+type Run = WithVariant<Awaited<ReturnType<typeof benchmark>>>
 
 export interface Batch {
   started: string
   machine: { platform: string; release: string; arch: string; cpu?: string; node: string }
   repetitions: number
-  runs: Awaited<ReturnType<typeof benchmark>>[]
+  runs: Run[]
 }
 
 const labels: Record<string, string> = {
@@ -28,8 +32,12 @@ export function renderReport({ started, machine, repetitions, runs }: Batch) {
     'Exact counts compare returned packages with the expected direct importers. Only direct import queries can pass. Impact and call results are partial evidence.', '',
     'Ready time includes startup and indexing. Query medians require all repetitions. Bytes are the mean response size across completed queries.', '',
   ]
-  lines.push('## Exact package sets', '',
-    '| Operation | Original | Import without a call |', '| --- | ---: | ---: |')
+  const legacy = { original: 'Original fixture', 'no-call': 'Import without a call' }
+  const names: Record<string, string> = { ...legacy, ...Object.fromEntries(
+    Object.entries(scenarios).map(([id, scenario]) => [id, id + ' · ' + scenario.name])) }
+  const variants = runs.every(r => r.variant in legacy)
+    ? Object.keys(legacy) : [...new Set(runs.map(r => r.variant))]
+  lines.push('## Exact package sets', '', row('Operation', ...variants), row('---', ...variants.map(() => '---:')))
   for (const id of new Set(runs.map(r => r.id))) {
     const score = (variant: string) => {
       const run = runs.find(r => r.id === id && r.variant === variant)
@@ -41,14 +49,14 @@ export function renderReport({ started, machine, repetitions, runs }: Batch) {
         return attempts.some(a => a.status === 'error') ? 'Error' : 'Incomplete'
       return completed.filter(a => a.exact).length + '/' + completed.length
     }
-    lines.push(row(labels[id] ?? id, score('original'), score('no-call')))
+    lines.push(row(labels[id] ?? id, ...variants.map(score)))
   }
   lines.push('')
-  for (const variant of ['original', 'no-call'] as const) {
+  for (const variant of variants) {
     const group = runs.filter(r => r.variant === variant)
     if (!group.length) continue
     const hashes = new Set(group.flatMap(r => 'fixtureSha256' in r ? [r.fixtureSha256] : []))
-    lines.push(variant === 'original' ? '## Original fixture' : '## Import without a call', '')
+    lines.push('## ' + (names[variant] ?? variant), '')
     if (variant === 'no-call') lines.push('Database reads `normalize.name` without calling `normalize`. Its import stays in place.', '')
     if (hashes.size > 1) lines.push('**Warning — fixture hashes differ. Avoid comparing these runs.**', '')
     for (const hash of hashes) lines.push('Fixture SHA-256 `' + hash + '`', '')

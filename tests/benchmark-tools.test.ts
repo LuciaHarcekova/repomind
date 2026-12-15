@@ -20,11 +20,14 @@ test('three attempts required, missing and extra packages retained', async () =>
   const run = await benchmark(adapter(async () => ({
     status: 'ok', responseBytes: 10,
     packages: ['@fixture/components', ++calls === 2 ? 'extra' : '@fixture/database'],
-  })), 'no-call')
+  })), 'E02')
   assert.ok('results' in run)
   const row = run.results[0]
   assert.equal(calls, 3)
   assert.equal(row.status, 'failed')
+  assert.deepEqual(row.accuracy.exact, { count: 3, mean: 2/3 })
+  assert.deepEqual(row.accuracy.f1, { count: 3, mean: 2.5/3 })
+  assert.equal(row.diagnostic.f1.count, 0)
   assert.ok(row.medianMs !== null)
   const second = row.attempts[1]
   assert.ok('missing' in second)
@@ -33,16 +36,20 @@ test('three attempts required, missing and extra packages retained', async () =>
 })
 
 test('errors and unsupported queries stay separate from partial matches', async () => {
-  const run = await benchmark(adapter(async task => {
-    if (task.packageName.endsWith('/shared')) throw new Error('test failure')
-    if (task.packageName.endsWith('/components')) return { status: 'unsupported', reason: 'test' }
-    return { status: 'partial', reason: 'calls', packages: ['@fixture/desktop'], responseBytes: 5 }
-  }), 'original')
-  assert.ok('results' in run)
-  assert.deepEqual(run.results.map(r => r.status), ['error', 'unsupported', 'partial'])
-  assert.equal(run.results[0].medianMs, null)
-  assert.equal(run.results[1].medianMs, null)
-  assert.equal(run.results[2].attempts.length, 3)
+  for (const status of ['error', 'unsupported', 'partial'] as const) {
+    const run = await benchmark(adapter(async () => {
+      if (status === 'error') throw new Error('test failure')
+      if (status === 'unsupported') return { status, reason: 'test' }
+      return { status, reason: 'truncated', packages: ['@fixture/desktop'], responseBytes: 5 }
+    }), 'E01')
+    assert.ok('results' in run)
+    const row = run.results[0]
+    assert.equal(row.status, status)
+    assert.equal(row.accuracy.exact.count, 0)
+    assert.equal(row.diagnostic.exact.count, status === 'partial' ? 3 : 0)
+    assert.equal(row.attempts.length, 3)
+    if (status !== 'partial') assert.equal(row.medianMs, null)
+  }
 })
 
 test('identical inputs have stable hashes and disposable workspaces', async () => {
@@ -51,14 +58,25 @@ test('identical inputs have stable hashes and disposable workspaces', async () =
     status: 'ok', packages: ['@fixture/components', '@fixture/database'], responseBytes: 1,
   }))
   tool.initialize = async workspace => { root = workspace.root }
-  const first = await benchmark(tool, 'no-call')
+  const first = await benchmark(tool, 'E02')
   assert.ok('results' in first)
   assert.equal(first.results[0].status, 'passed')
   assert.ok(root && !existsSync(root))
-  const second = await benchmark(tool, 'no-call')
+  const second = await benchmark(tool, 'E02')
   assert.ok('results' in second)
   assert.equal(first.fixtureSha256, second.fixtureSha256)
-  const original = await benchmark(tool, 'original')
+  const original = await benchmark(tool, 'E04')
   assert.ok('results' in original)
   assert.notEqual(original.fixtureSha256, first.fixtureSha256)
+})
+
+test('a commented import leaves an empty reference with undefined ratios', async () => {
+  const run = await benchmark(adapter(async () => ({
+    status: 'ok', packages: [], responseBytes: 2,
+  })), 'E12')
+  assert.ok('results' in run)
+  const row = run.results[0]
+  assert.deepEqual(row.expected, [])
+  assert.deepEqual(row.accuracy.f1, { mean: null, count: 0 })
+  assert.deepEqual(row.accuracy.exact, { mean: 1, count: 3 })
 })

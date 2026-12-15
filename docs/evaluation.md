@@ -8,7 +8,7 @@ The current runner checks exact matches, missing packages, and extras. Phase 5 a
 
 Run `npm run ground-truth` for the [controlled fixture](../fixtures/README.md) or `npm run ground-truth -- <workspace-root>` for another npm workspace. The generator reads files selected by the root tsconfig.json. It resolves static imports through TypeScript and uses single-file workspace exports when packages are unlinked.
 
-The JSON output lists direct dependencies, reverse importers, and unresolved paths. A nonzero exit signals an error or unresolved imports. Review these before scoring. The benchmark runner still uses fixed answers until Phase 5.7.
+The JSON output lists direct dependencies, reverse importers, and unresolved paths. A nonzero exit signals an error or unresolved imports. Review these before scoring. The runner generates answers before indexing each fixture. Unresolved imports stop scoring for that run. Each JSON result contains separate accuracy and diagnostic means with sample counts.
 
 - Count a static import even if the importer never calls the symbol.
 - Exclude transitive consumers, comments, and imports within the same package.

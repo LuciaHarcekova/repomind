@@ -58,7 +58,7 @@ Removing `.toUpperCase()` from the heading function reduced unresolved calls fro
 
 ## Automated comparison
 
-After both setup scripts, run `npm run benchmark:tools` with local socket access. The runner tests four cases × three query modes × three repetitions. Each mode gets a fresh index per fixture variant.
+After both setup scripts, run `npm run benchmark:tools` with local socket access. The runner tests [seven scenarios](../fixtures/README.md#correctness-scenarios) × three query modes × three repetitions. Each mode gets a fresh index per fixture variant.
 
 JSON files under `.benchmark/results/` include fixture hashes, versions, timings, response bytes, and package differences. Only three exact direct-import answers earn a pass. Impact and call candidates remain partial. Execution errors set a nonzero exit code. Incorrect answers are benchmark findings.
 

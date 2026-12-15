@@ -16,15 +16,15 @@ test('exact candidates stay partial and errors do not become zero scores', async
     async capabilities() { return { 'direct-importers': { status: 'partial', evidence: 'calls', reason: 'calls' } } },
     async query() { return { status: 'ok', packages: ['@fixture/components', '@fixture/database'], responseBytes: 120 } },
     async dispose() {},
-  }, 'no-call')
+  }, 'E02')
   assert.ok('results' in run)
-  const report = batch([run, { id: run.id, variant: 'original', error: 'closed' }])
-  assert.match(report, /Calls \| Error \| 3\/3/)
+  const report = batch([run, { id: run.id, variant: 'E04', error: 'closed' }])
+  assert.match(report, /Calls \| 3\/3 \| Error/)
   assert.match(report, /120 \| None \| None \| partial/)
   assert.ok(report.includes(run.fixtureSha256))
   assert.ok(report.includes('closed'))
   run.results[0].attempts.pop()
-  assert.match(batch([run]), /Untested \| Incomplete/)
+  assert.match(batch([run]), /Calls \| Incomplete/)
 })
 
 test('failed attempts list distinct missing and extra packages', async () => {
@@ -35,8 +35,8 @@ test('failed attempts list distinct missing and extra packages', async () => {
     async capabilities() { return { 'direct-importers': { status: 'supported', evidence: 'imports' } } },
     async query() { return { status: 'ok', packages: ['@fixture/components', '@fixture/web'], responseBytes: 12 } },
     async dispose() {},
-  }, 'no-call')
+  }, 'E02')
   const report = batch([run])
-  assert.match(report, /Imports \| Untested \| 0\/3/)
+  assert.match(report, /Imports \| 0\/3/)
   assert.match(report, /database \| web \| failed/)
 })

@@ -33,3 +33,16 @@ export function evaluateAnswer(expected: readonly string[], answer: ObservedResu
   }
   return { outcome: accuracy.exact ? 'passed' : 'failed', evidence: answer.evidence, accuracy } as const
 }
+
+type Score = ReturnType<typeof evaluatePackages>
+
+export function summarizeScores(scores: readonly Score[]) {
+  function mean(key: 'precision' | 'recall' | 'f1' | 'exact') {
+    const values = scores.flatMap(s => s[key] === null ? [] : [Number(s[key])])
+    return {
+      count: values.length,
+      mean: values.length ? values.reduce((sum, n) => sum + n, 0) / values.length : null,
+    }
+  }
+  return { precision: mean('precision'), recall: mean('recall'), f1: mean('f1'), exact: mean('exact') }
+}
