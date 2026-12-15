@@ -66,7 +66,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 - [x] 5.3 Calculate [precision, recall, F1, and exact matches](src/evaluator.ts).
 - [x] 5.4 Separate direct import evidence from call and impact estimates.
 - [x] 5.5 Measure consistency, execution success, and latency variation.
-- [ ] 5.6 Expand fixtures, including linked and unlinked workspaces.
+- [x] 5.6 Verify [seven correctness scenarios](fixtures/README.md#correctness-scenarios), including linked and unlinked workspaces.
 - [ ] 5.7 Integrate scoring into the benchmark runner.
 - [ ] 5.8 Add accuracy and reliability to Markdown reports.
 - [ ] 5.9 Run and independently verify the expanded benchmark.

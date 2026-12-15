@@ -52,7 +52,7 @@ Run `npm run check:cbm` with v0.13.0. The [adapter](../src/adapters/codebase-mem
 | shared when database reads normalize.name | components, database | None | components |
 | Same case with database importing ../shared/index | components, database | database | Untested |
 
-The graph contained no `IMPORTS` edges on the original fixture. Changing the database import from `@fixture/shared` to a relative path recovered that edge. Retest with linked workspaces before generalizing.
+The graph contained no `IMPORTS` edges on the original fixture. Changing the database import from `@fixture/shared` to a relative path recovered that edge. With npm workspace links installed, the same query still missed both direct importers of shared. Both call-based modes returned both packages with and without links. The [E04/E05 regression check](../tests/integration/workspace-links.test.ts) verifies these observations, including the incorrect empty result.
 
 Removing `.toUpperCase()` from the heading function reduced unresolved calls from one to zero. Removing `.trim()` alone had no effect.
 

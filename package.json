@@ -15,7 +15,8 @@
     "check:cbm": "node --test tests/integration/codebase-memory.test.ts",
     "benchmark:tools": "node src/benchmark-tools.ts",
     "benchmark:report": "node src/reporter.ts",
-    "ground-truth": "node src/ground-truth.ts"
+    "ground-truth": "node src/ground-truth.ts",
+    "check:links": "node --test tests/integration/workspace-links.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"
