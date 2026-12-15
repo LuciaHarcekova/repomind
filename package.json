@@ -24,7 +24,8 @@
     "benchmark:retrieval": "node src/retrieval.ts",
     "benchmark:boundaries": "node src/boundaries.ts",
     "benchmark:common": "node src/common-suite.ts",
-    "repo:resolve": "node src/repository-manager.ts"
+    "repo:resolve": "node src/repository-manager.ts",
+    "repo:cache": "node src/repository-manager.ts --cache"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

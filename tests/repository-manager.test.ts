@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { resolveRepository } from '../src/repository-manager.ts'
+import { cacheRepository, resolveRepository } from '../src/repository-manager.ts'
 
 test('resolves branches, annotated tags and pinned commits without changing the source', async t => {
   const root = mkdtempSync(join(tmpdir(), 'repository with spaces-'))
@@ -39,4 +39,37 @@ test('rejects unsafe remote inputs before fetching', async () => {
     await assert.rejects(resolveRepository(source), /HTTPS/)
   for (const revision of ['--all', 'main:other', '*', ''])
     await assert.rejects(resolveRepository('https://example.org/repo', revision), /revision|branch/)
+})
+
+test('refreshes branches and preserves complete pinned snapshots without the source', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'repomind-cache-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const root = join(dir, 'source')
+  const cache = join(dir, 'cache')
+  const git = (cwd: string, ...args: string[]) => execFileSync('git', [
+    '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', '-c', 'core.hooksPath=/dev/null', ...args,
+  ], { cwd, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir, GIT_CONFIG_NOSYSTEM: '1' } }).trim()
+  git(dir, 'init', '-q', '-b', 'main', root)
+  const file = join(root, 'sample')
+  writeFileSync(file, 'first')
+  git(root, 'add', 'sample')
+  git(root, 'commit', '-qm', 'first')
+  const first = await cacheRepository(root, 'main', cache)
+  assert.equal(first.reused, false)
+  writeFileSync(file, 'second')
+  git(root, 'commit', '-qam', 'second')
+  writeFileSync(file, 'dirty')
+  const next = await cacheRepository(root, 'main', cache)
+  assert.equal(next.cacheDir, first.cacheDir)
+  assert.equal(next.commit, git(root, 'rev-parse', 'HEAD'))
+  assert.notEqual(next.commit, first.commit)
+  renameSync(root, join(dir, 'offline'))
+  await assert.rejects(cacheRepository(root, 'main', cache))
+  for (const [snapshot, expected] of [[first, 'first'], [next, 'second']] as const) {
+    const hit = await cacheRepository(root, snapshot.commit, cache)
+    assert.equal(hit.reused, true)
+    assert.equal(git(hit.cacheDir, 'show', hit.commit + ':sample'), expected)
+  }
+  await assert.rejects(cacheRepository(join(dir, 'other'), first.commit, cache))
+  assert.equal(git(first.cacheDir, 'for-each-ref', 'refs/repomind/incoming'), '')
 })

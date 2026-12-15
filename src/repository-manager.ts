@@ -1,6 +1,7 @@
-import { mkdtemp, realpath, rm } from 'node:fs/promises'
+import { createHash, randomUUID } from 'node:crypto'
+import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { runCli } from './clients/cli-client.ts'
 
 const sha = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i
@@ -20,35 +21,72 @@ async function commitAt(root: string, revision: string) {
   return commit
 }
 
-export async function resolveRepository(source: string, revision = 'HEAD') {
+function repositorySource(source: string, revision: string) {
   if (!source || !revision || /^-|[\s:*?^~\\\[]|\.\.|@\{/.test(revision))
     throw new Error('Provide a repository and a branch, tag or commit SHA')
 
-  if (!/^[\w+.-]+:|^[^/]+@[^/]+:/.test(source)) {
-    const root = await realpath(source)
-    if (await git(root, 'rev-parse', '--show-prefix'))
-      throw new Error('Provide the Git repository root')
-    return { source: root, revision, commit: await commitAt(root, revision) }
-  }
+  if (!/^[\w+.-]+:|^[^/]+@[^/]+:/.test(source)) return resolve(source)
 
   if (!/^https:\/\//i.test(source)) throw new Error('Use a local path or HTTPS URL')
   const url = new URL(source)
   if (url.username || url.password || url.search || url.hash)
     throw new Error('Use an HTTPS URL without credentials, query or fragment')
 
+  return url.href
+}
+
+export async function resolveRepository(source: string, revision = 'HEAD') {
+  const location = repositorySource(source, revision)
+  if (!location.startsWith('https://')) {
+    const root = await realpath(location)
+    if (await git(root, 'rev-parse', '--show-prefix'))
+      throw new Error('Provide the Git repository root')
+    return { source: root, revision, commit: await commitAt(root, revision) }
+  }
+
   // Fetch one revision so annotated tags can be peeled and non-commit objects rejected.
   const root = await mkdtemp(join(tmpdir(), 'repomind-resolve-'))
   try {
     await git(root, 'init', '--bare', '--quiet')
-    await git(root, 'fetch', '--depth=1', '--filter=blob:none', '--no-tags', '--', url.href, revision)
-    return { source: url.href, revision, commit: await commitAt(root, 'FETCH_HEAD') }
+    await git(root, 'fetch', '--depth=1', '--filter=blob:none', '--no-tags', '--', location, revision)
+    return { source: location, revision, commit: await commitAt(root, 'FETCH_HEAD') }
   } finally {
     await rm(root, { recursive: true, force: true })
   }
 }
 
+export async function cacheRepository(source: string, revision = 'HEAD', directory = '.benchmark/repositories') {
+  const location = repositorySource(source, revision)
+  const key = createHash('sha256').update(location).digest('hex')
+  const cacheDir = resolve(directory, key + '.git')
+  await mkdir(cacheDir, { recursive: true })
+  await git(cacheDir, 'init', '--bare', '--quiet')
+
+  // Only full SHAs can bypass the source. Keep old pins reachable after branch moves.
+  const pin = (commit: string) => 'refs/repomind/pins/' + commit
+  if (sha.test(revision)) {
+    const commit = revision.toLowerCase()
+    const saved = await git(cacheDir, 'for-each-ref', '--format=%(objectname)', pin(commit))
+    if (saved === commit && await commitAt(cacheDir, pin(commit)) === commit)
+      return { source: location, revision, commit, cacheDir, reused: true }
+  }
+
+  const target = location.startsWith('https://') ? revision : (await resolveRepository(location, revision)).commit
+  // Use a private ref per fetch so parallel requests never read each other's FETCH_HEAD.
+  const ref = 'refs/repomind/incoming/' + randomUUID()
+  try {
+    await git(cacheDir, 'fetch', '--depth=1', '--no-tags', '--no-write-fetch-head', '--', location, target + ':' + ref)
+    const commit = await commitAt(cacheDir, ref)
+    await git(cacheDir, 'update-ref', pin(commit), commit)
+    return { source: location, revision, commit, cacheDir, reused: false }
+  } finally {
+    await git(cacheDir, 'update-ref', '-d', ref)
+  }
+}
+
 if (import.meta.main) {
-  const [, , source, revision] = process.argv
+  const cache = process.argv[2] === '--cache'
+  const [source, revision] = process.argv.slice(cache ? 3 : 2)
   if (!source) throw new Error('Usage: npm run repo:resolve -- <path-or-https-url> [revision]')
-  console.log(JSON.stringify(await resolveRepository(source, revision), null, 2))
+  console.log(JSON.stringify(await (cache ? cacheRepository : resolveRepository)(source, revision), null, 2))
 }
