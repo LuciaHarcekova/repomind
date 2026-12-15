@@ -1,3 +1,4 @@
+import { isTimeout, reliability } from './metrics.ts'
 import { writeReport } from './reporter.ts'
 import { createHash } from 'node:crypto'
 import { cpSync, globSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
@@ -40,7 +41,6 @@ export async function benchmark(adapter: BenchmarkAdapter, variant: 'original' |
       const results = []
       for (const { target, expected } of variant === 'original' ? tasks : tasks.slice(0, 1)) {
         const attempts = []
-        const times: number[] = []
         for (let repetition = 1; repetition <= repetitions; repetition++) {
           const start = performance.now()
           try {
@@ -49,20 +49,20 @@ export async function benchmark(adapter: BenchmarkAdapter, variant: 'original' |
               attempts.push({ repetition, ...result, durationMs })
               continue
             }
-            if (durationMs !== null) times.push(durationMs)
             const missing = expected.filter(name => !result.packages.includes(name))
             const extra = result.packages.filter(name => !expected.includes(name))
             attempts.push({ repetition, ...result, durationMs, missing, extra, exact: !missing.length && !extra.length })
           } catch (error) {
-            attempts.push({ repetition, status: 'error', error: String(error), durationMs: performance.now() - start })
+            attempts.push({ repetition, status: 'error' as const, timedOut: isTimeout(error), error: String(error), durationMs: performance.now() - start })
           }
         }
-        const medianMs = times.length === repetitions ? times.sort((a,b) => a-b)[1] : null
+        const metrics = reliability(attempts, repetitions)
+        const medianMs = metrics.latency?.medianMs ?? null
         const status = attempts.some(a => a.status === 'error') ? 'error'
           : attempts.some(a => a.status === 'unsupported') ? 'unsupported'
           : attempts.some(a => a.status === 'partial') ? 'partial'
           : attempts.every(a => 'exact' in a && a.exact) ? 'passed' : 'failed'
-        results.push({ target, expected, status, medianMs, attempts })
+        results.push({ target, expected, status, medianMs, attempts, reliability: metrics })
       }
       const { id, version, readyMs, capabilities } = session
       return { id, version, variant, fixtureSha256, readyMs, capabilities, results }

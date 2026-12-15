@@ -58,6 +58,10 @@ Average defined scores across repetitions, then weight each scenario equally. Re
 
 ## Reliability
 
+Each JSON result includes `reliability` for one target, variant, and query mode. Rates use fractions from 0 to 1. Missing and unsupported attempts are counted separately.
+
+- **Errors and timeouts** · Divide each count by attempted supported queries. Timeouts are excluded from the other error count.
+
 - **Execution success** · Completed queries divided by attempted supported queries, including errors and timeouts in the denominator.
 - **Consistency** · Frequency of the most common normalized answer divided by completed answers. Require at least two answers. A consistently wrong answer still scores 100% here.
-- **Latency** · Report median and range for complete runs. List failures and timeouts separately.
+- **Latency** · Report minimum, median, maximum, and range in milliseconds only when every planned query completed with a valid timing. List failures and timeouts separately.
