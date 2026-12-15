@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { cacheRepository, resolveRepository } from '../src/repository-manager.ts'
+import { cacheRepository, resolveRepository, withCheckout } from '../src/repository-manager.ts'
 
 test('resolves branches, annotated tags and pinned commits without changing the source', async t => {
   const root = mkdtempSync(join(tmpdir(), 'repository with spaces-'))
@@ -72,4 +72,28 @@ test('refreshes branches and preserves complete pinned snapshots without the sou
   }
   await assert.rejects(cacheRepository(join(dir, 'other'), first.commit, cache))
   assert.equal(git(first.cacheDir, 'for-each-ref', 'refs/repomind/incoming'), '')
+})
+
+test('two tools share a pin but have independent files, Git refs and caches', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'repomind-pair-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const git = (cwd: string, ...args: string[]) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  const snapshot = await cacheRepository('.', 'HEAD', dir)
+  const original = git(snapshot.cacheDir, 'show', snapshot.commit + ':package.json')
+  await withCheckout(snapshot, async a => {
+    assert.equal(git(a.root, 'rev-parse', 'HEAD'), snapshot.commit)
+    assert.equal(git(a.root, 'rev-parse', '--abbrev-ref', 'HEAD'), 'HEAD')
+    writeFileSync(join(a.root, 'package.json'), 'changed')
+    writeFileSync(join(a.cacheDir, 'index'), 'private')
+    git(a.root, 'branch', 'tool-local')
+    await withCheckout(snapshot, async b => {
+      assert.equal(git(b.root, 'rev-parse', 'HEAD'), snapshot.commit)
+      assert.equal(git(b.root, 'status', '--porcelain'), '')
+      assert.equal(git(b.root, 'branch', '--list', 'tool-local'), '')
+      assert.equal(readFileSync(join(b.root, 'package.json'), 'utf8').trim(), original)
+      assert.equal(existsSync(join(b.cacheDir, 'index')), false)
+      assert.equal(readFileSync(join(a.root, 'package.json'), 'utf8'), 'changed')
+    })
+  })
+  assert.equal(git(snapshot.cacheDir, 'branch', '--list', 'tool-local'), '')
 })

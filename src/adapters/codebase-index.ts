@@ -14,6 +14,7 @@ type RetrievalAdapter = PersistentAdapter & {
 }
 
 export function codebaseIndex(): RetrievalAdapter {
+  // HOME contains the preinstalled TypeScript grammar. Each index lives under its checkout.
   const home = resolve('.benchmark/cbi')
   const env = { HOME: home, XDG_CACHE_HOME: home }
   const command = join(home, 'bin/codebase-index')

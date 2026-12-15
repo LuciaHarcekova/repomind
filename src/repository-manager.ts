@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import type { Workspace } from './adapters/benchmark-adapter.ts'
 import { runCli } from './clients/cli-client.ts'
 
 const sha = /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i
@@ -55,6 +56,8 @@ export async function resolveRepository(source: string, revision = 'HEAD') {
   }
 }
 
+const pin = (commit: string) => 'refs/repomind/pins/' + commit
+
 export async function cacheRepository(source: string, revision = 'HEAD', directory = '.benchmark/repositories') {
   const location = repositorySource(source, revision)
   const key = createHash('sha256').update(location).digest('hex')
@@ -63,7 +66,6 @@ export async function cacheRepository(source: string, revision = 'HEAD', directo
   await git(cacheDir, 'init', '--bare', '--quiet')
 
   // Only full SHAs can bypass the source. Keep old pins reachable after branch moves.
-  const pin = (commit: string) => 'refs/repomind/pins/' + commit
   if (sha.test(revision)) {
     const commit = revision.toLowerCase()
     const saved = await git(cacheDir, 'for-each-ref', '--format=%(objectname)', pin(commit))
@@ -81,6 +83,30 @@ export async function cacheRepository(source: string, revision = 'HEAD', directo
     return { source: location, revision, commit, cacheDir, reused: false }
   } finally {
     await git(cacheDir, 'update-ref', '-d', ref)
+  }
+}
+
+export type Snapshot = Awaited<ReturnType<typeof cacheRepository>>
+
+/** Call once per adapter. Only the pinned Git object cache survives the callback. */
+export async function withCheckout<T>(snapshot: Snapshot, run: (workspace: Workspace) => Promise<T>) {
+  const { commit } = snapshot
+  if (!sha.test(commit)) throw new Error('Expected a pinned commit SHA')
+  const source = await realpath(snapshot.cacheDir)
+  const directory = await mkdtemp(join(tmpdir(), 'repomind-checkout-'))
+  try {
+    const base = await realpath(directory)
+    const root = join(base, 'repository')
+    const cacheDir = join(base, 'cache')
+    await mkdir(cacheDir)
+    // Fetch into independent Git metadata so even local refs and config stay private.
+    await git(base, 'init', '--quiet', root)
+    await git(root, 'fetch', '--depth=1', '--no-tags', '--', source, pin(commit))
+    if (await commitAt(root, 'FETCH_HEAD') !== commit) throw new Error('Cached pin changed')
+    await git(root, 'checkout', '--quiet', '--detach', commit)
+    return await run({ root, cacheDir })
+  } finally {
+    await rm(directory, { recursive: true, force: true })
   }
 }
 
