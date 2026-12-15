@@ -56,7 +56,7 @@ export function codebaseIndex(): BenchmarkAdapter {
       available = !!schema?.required?.includes('target') &&
         ['target', 'depth', 'direction'].every(key => schema.properties?.[key])
       return { 'direct-importers': available
-        ? { status: 'partial', reason }
+        ? { status: 'partial', evidence: 'impact', reason }
         : { status: 'unsupported', reason: 'Missing impact_of schema' } }
     },
     async query(task) {

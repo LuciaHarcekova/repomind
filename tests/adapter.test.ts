@@ -10,7 +10,7 @@ function fake(overrides: Partial<BenchmarkAdapter> = {}): BenchmarkAdapter {
     id: 'test',
     async initialize(paths) { assert.deepEqual(paths, workspace) },
     async index() { return { version: '1' } },
-    async capabilities() { return { 'direct-importers': { status: 'supported' } } },
+    async capabilities() { return { 'direct-importers': { status: 'supported', evidence: 'imports' } } },
     async query(input) {
       assert.deepEqual(input, task)
       return { status: 'ok', packages: ['@b/x', '@a/x', '@b/x'], responseBytes: 42 }
@@ -27,7 +27,7 @@ test('adapter times startup and queries, preserves scopes and removes duplicates
     assert.ok(session.readyMs >= 0)
     const { result, durationMs } = await session.query(task)
     assert.ok(durationMs !== null && durationMs >= 0)
-    assert.deepEqual(result, { status: 'ok', packages: ['@a/x', '@b/x'], responseBytes: 42 })
+    assert.deepEqual(result, { status: 'ok', evidence: 'imports', packages: ['@a/x', '@b/x'], responseBytes: 42 })
   })
   assert.ok(disposed)
 })
@@ -35,7 +35,11 @@ test('adapter times startup and queries, preserves scopes and removes duplicates
 test('unsupported tasks skip execution and partial coverage stays visible', async () => {
   for (const status of ['unsupported', 'partial'] as const) {
     const adapter = fake({
-      async capabilities() { return { 'direct-importers': { status, reason: 'limited' } } },
+      async capabilities() {
+        return { 'direct-importers': status === 'partial'
+          ? { status, evidence: 'impact', reason: 'limited' }
+          : { status, reason: 'limited' } }
+      },
       async query() {
         assert.equal(status, 'partial')
         return { status: 'ok', packages: [], responseBytes: 2 }
@@ -63,4 +67,16 @@ test('failures propagate and release resources at every stage', async () => {
     await assert.rejects(withAdapter(adapter, workspace, s => s.query(task)), { message: stage })
     assert.ok(disposed)
   }
+})
+
+test('truncated import responses retain the evidence and limitation', async () => {
+  const adapter = fake({
+    async query() {
+      return { status: 'partial', reason: 'truncated', packages: ['a'], responseBytes: 4 }
+    },
+  })
+  const { result } = await withAdapter(adapter, workspace, s => s.query(task))
+  assert.equal(result.status, 'partial')
+  assert.equal(result.evidence, 'imports')
+  assert.equal(result.reason, 'truncated')
 })

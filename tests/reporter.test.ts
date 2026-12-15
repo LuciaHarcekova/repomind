@@ -13,7 +13,7 @@ test('exact candidates stay partial and errors do not become zero scores', async
     id: 'codebase-memory-calls',
     async initialize() {},
     async index() { return { version: 'test' } },
-    async capabilities() { return { 'direct-importers': { status: 'partial', reason: 'calls' } } },
+    async capabilities() { return { 'direct-importers': { status: 'partial', evidence: 'calls', reason: 'calls' } } },
     async query() { return { status: 'ok', packages: ['@fixture/components', '@fixture/database'], responseBytes: 120 } },
     async dispose() {},
   }, 'no-call')
@@ -32,7 +32,7 @@ test('failed attempts list distinct missing and extra packages', async () => {
     id: 'codebase-memory',
     async initialize() {},
     async index() { return { version: 'test' } },
-    async capabilities() { return { 'direct-importers': { status: 'supported' } } },
+    async capabilities() { return { 'direct-importers': { status: 'supported', evidence: 'imports' } } },
     async query() { return { status: 'ok', packages: ['@fixture/components', '@fixture/web'], responseBytes: 12 } },
     async dispose() {},
   }, 'no-call')

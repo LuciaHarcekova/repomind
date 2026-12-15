@@ -4,9 +4,12 @@ export interface BenchmarkTask {
   readonly packageName: string
 }
 
+export type Evidence = 'imports' | 'calls' | 'impact' | 'manifest'
+
+// Only imports can fully support a direct-importer query.
 export type Support =
-  | { status: 'supported' }
-  | { status: 'partial'; reason: string }
+  | { status: 'supported'; evidence: 'imports' }
+  | { status: 'partial'; evidence: Evidence; reason: string }
   | { status: 'unsupported'; reason: string }
 
 export type Capabilities = Readonly<Record<BenchmarkTask['kind'], Support>>

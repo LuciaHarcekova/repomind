@@ -9,7 +9,7 @@ function adapter(query: BenchmarkAdapter['query']): BenchmarkAdapter {
     id: 'test',
     async initialize() {},
     async index() { return { version: 'test' } },
-    async capabilities() { return { 'direct-importers': { status: 'supported' } } },
+    async capabilities() { return { 'direct-importers': { status: 'supported', evidence: 'imports' } } },
     query,
     async dispose() {},
   }

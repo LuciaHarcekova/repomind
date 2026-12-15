@@ -1,6 +1,6 @@
 import { measure } from '../clients/process.ts'
 import type { BenchmarkTask, Capabilities } from '../types/capabilities.ts'
-import type { IndexResult, QueryResult } from '../types/benchmark-result.ts'
+import type { IndexResult, ObservedResult, QueryResult } from '../types/benchmark-result.ts'
 
 export interface Workspace {
   readonly root: string
@@ -28,7 +28,7 @@ export async function withAdapter<T>(
     version: string
     readyMs: number
     capabilities: Capabilities
-    query: (task: BenchmarkTask) => Promise<{ result: QueryResult; durationMs: number | null }>
+    query: (task: BenchmarkTask) => Promise<{ result: ObservedResult; durationMs: number | null }>
   }) => Promise<T>,
 ): Promise<T> {
   try {
@@ -44,14 +44,17 @@ export async function withAdapter<T>(
       capabilities,
       async query(task) {
         const support = capabilities[task.kind]
-        if (support.status === 'unsupported') return { result: support, durationMs: null }
+        if (support.status === 'unsupported') return { result: { status: 'unsupported', reason: support.reason }, durationMs: null }
         const { result, durationMs } = await measure(() => adapter.query(task))
         if (result.status === 'unsupported') return { result, durationMs }
         const packages = [...new Set(result.packages)].sort()
-        if (support.status === 'partial' && result.status === 'ok') {
+        if (result.status === 'partial') {
+          return { result: { ...result, evidence: support.evidence, packages }, durationMs }
+        }
+        if (support.status === 'partial') {
           return { result: { ...result, ...support, packages }, durationMs }
         }
-        return { result: { ...result, packages }, durationMs }
+        return { result: { ...result, evidence: support.evidence, packages }, durationMs }
       },
     })
   } finally {

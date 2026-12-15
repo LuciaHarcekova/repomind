@@ -18,6 +18,8 @@ The JSON output lists direct dependencies, reverse importers, and unresolved pat
 
 ## Evidence and outcomes
 
+Record the evidence for each completed query. Only complete `imports` results contribute to direct-import accuracy. Score `calls`, `impact`, `manifest`, and incomplete import results separately as diagnostics. Unsupported queries have no score.
+
 Score each tool, query mode, fixture variant, and target separately. An exact set from a call graph can still miss imports in other scenarios.
 
 | Outcome | Rule |

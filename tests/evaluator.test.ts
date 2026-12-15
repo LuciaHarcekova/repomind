@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { evaluatePackages } from '../src/evaluator.ts'
+import { evaluateAnswer, evaluatePackages } from '../src/evaluator.ts'
 
 const cases = [
   ['missed dependency', ['components', 'database'], ['components'], 1, 0.5, 2/3, false],
@@ -33,4 +33,26 @@ test('scope and case matter, with sorted unique differences', () => {
     extra: ['@a/Web', '@c/shared'],
     exact: false, precision: 1/3, recall: 1/3, f1: 1/3,
   })
+})
+
+test('only complete direct evidence contributes to import accuracy', () => {
+  for (const evidence of ['impact', 'calls', 'manifest', 'imports'] as const) {
+    const score = evaluateAnswer(['shared'], {
+      status: 'partial', evidence, reason: 'limited', packages: ['shared'], responseBytes: 10,
+    })
+    assert.equal(score.outcome, 'partial')
+    assert.equal(score.evidence, evidence)
+    assert.equal(score.accuracy, null)
+    assert.equal(score.diagnostic.exact, true)
+  }
+})
+
+test('unsupported is unscored while empty import results are scored', () => {
+  const unsupported = evaluateAnswer(['shared'], { status: 'unsupported', reason: 'no graph' })
+  assert.equal(unsupported.accuracy, null)
+  const answer = { status: 'ok', evidence: 'imports', packages: [], responseBytes: 2 } as const
+  assert.equal(evaluateAnswer([], answer).outcome, 'passed')
+  const missed = evaluateAnswer(['shared'], answer)
+  assert.equal(missed.outcome, 'failed')
+  assert.equal(missed.accuracy.recall, 0)
 })

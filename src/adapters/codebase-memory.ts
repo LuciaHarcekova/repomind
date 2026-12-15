@@ -55,7 +55,7 @@ export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): Benchmark
       if (!['query', 'project', 'format'].every(key => schema?.properties?.[key]))
         return { 'direct-importers': { status: 'unsupported', reason: 'Missing query_graph schema' } }
       return { 'direct-importers': edge === 'CALLS'
-        ? { status: 'partial', reason: callReason } : { status: 'supported' } }
+        ? { status: 'partial', evidence: 'calls', reason: callReason } : { status: 'supported', evidence: 'imports' } }
     },
     async query(task) {
       const pkg = packages.find(p => p.name === task.packageName)
