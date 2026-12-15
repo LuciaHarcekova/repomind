@@ -23,7 +23,8 @@
     "benchmark:resources": "node src/resources.ts",
     "benchmark:retrieval": "node src/retrieval.ts",
     "benchmark:boundaries": "node src/boundaries.ts",
-    "benchmark:common": "node src/common-suite.ts"
+    "benchmark:common": "node src/common-suite.ts",
+    "repo:resolve": "node src/repository-manager.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

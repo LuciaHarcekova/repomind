@@ -8,7 +8,7 @@ Compare Codebase Index and Codebase Memory MCP through the Model Context Protoco
 
 ### 1. Prepare the repository
 
-- [ ] Accept a local Git repository or HTTPS URL and resolve the requested revision to a commit SHA.
+- [x] Accept a local Git repository or HTTPS URL and resolve the requested revision to a commit SHA.
 - [ ] Cache the repository under `.benchmark/` and exclude it from Git.
 - [ ] Create a disposable checkout at the same SHA for each tool.
 - [ ] Verify cleanup after success and failure. Preserve the original checkout and uncommitted changes.
@@ -81,6 +81,15 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 - [x] 6.6 Verify [dependency, impact and context retrieval](docs/common-benchmarks.md#dependency-and-context-retrieval) (B05–B13).
 - [x] 6.7 Test [multiple repositories, complex imports and exclusions](docs/common-benchmarks.md#repository-boundaries) (B20–B25).
 - [x] 6.8 Automate reporting and [repeat the suite](docs/common-results.md).
+
+## Phase 7 · Repository management
+
+- [x] 7.1 Resolve a local repository root or public HTTPS URL to a commit SHA.
+- [ ] 7.2 Cache Git objects under `.benchmark/` and reuse pinned commits.
+- [ ] 7.3 Create an isolated checkout per tool at the pinned SHA.
+- [ ] 7.4 Verify cleanup and repeatability after successful and failed runs.
+
+Run `npm run repo:resolve -- . HEAD` or `npm run repo:resolve -- https://github.com/mongodb-js/compass.git HEAD`. Replace `HEAD` with a branch, tag or full commit SHA. HTTPS resolution uses a temporary shallow fetch. Local edits stay outside the resolved commit.
 
 ## Next milestones
 
