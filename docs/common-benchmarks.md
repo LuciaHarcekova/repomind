@@ -11,8 +11,8 @@ Run comparable queries against identical [fixtures](../fixtures/README.md). Scor
 | B09–B10 | Files and applications affected by a Git diff | Missing and unexpected paths or apps | Planned |
 | B11–B13 | Source retrieval, repeated query, related query | Relevant snippets, bytes, latency change | Repeated query timings only |
 | B14–B17 | File edit, rename or deletion, branch switch, uncommitted changes | Time to a correct answer, stale responses | B14–B17 tested |
-| B18 | Restart with an existing index | Correct answers, restart time, rebuild required | Codebase Memory graph counts verified across sessions |
-| B19 | Disable external network access | Local indexing, queries and updates | Planned |
+| B18 | Restart with an existing index | Correct answers, restart time, rebuild required | MCP sessions tested |
+| B19 | Disable external network access | Local indexing, queries and updates | Tested on macOS |
 | B20 | Two repositories | Cross-repository edges and isolation | Planned |
 | B21–B24 | Cycles, TypeScript aliases, dynamic imports, workspace links | Correct edges per fixture | Linked and unlinked workspaces tested |
 | B25 | Excluded files | Synthetic markers in index or responses | Planned |
@@ -63,3 +63,19 @@ The B14 timing rules apply. Inspect polls, reference sets, and clean rebuilds in
 **15 December 2026** · All 12 baselines and all 12 clean rebuilds matched the reference. Every live poll returned the previous package set. No operation recovered within 10 seconds or surfaced a stale warning through the adapter.
 
 This covers Codebase Index 2.1.3 impact and Codebase Memory MCP 0.13.0 imports and calls in the tested sessions. Dedicated watcher configurations and explicit refresh commands remain untested.
+
+## Persistence and offline operation
+
+After [setup](tool-integrations.md), run `npm run benchmark:offline` on macOS. The [profile](../scripts/offline.sb) blocks IP connections while allowing Unix sockets. IPv4 and IPv6 loopback probes must report permission errors before testing starts.
+
+B18 closes and reopens the MCP connection without requesting a rebuild. B19 covers initial indexing, reverse dependency queries, and explicit refresh after removing the database import. The fixture uses relative imports. JSON results are saved in `.benchmark/offline/`.
+
+| Operation | Reconnect (ms) | Explicit refresh (ms) | Evidence |
+| --- | ---: | ---: | --- |
+| Codebase Index 2.1.3 | 441 | 178 | Impact |
+| Codebase Memory 0.13.0 | 1819 | 329 | Imports |
+| Codebase Memory 0.13.0 | 1815 | 321 | Calls |
+
+On 15 December 2026 all nine package sets matched the reference. Each index timestamp survived reconnection. Impact and calls remain indirect evidence. Timings are single observations. Reconnect includes session shutdown and startup.
+
+Codebase Index used `update --all`. Codebase Memory received another `index_repository` request. These checks cover prepared installations and MCP session restarts. They do not establish automatic refresh, daemon restart, or machine reboot behavior.

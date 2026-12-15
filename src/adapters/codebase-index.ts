@@ -3,12 +3,12 @@ import { join, relative, resolve, sep } from 'node:path'
 import { runCli } from '../clients/cli-client.ts'
 import { connectMcp } from '../clients/mcp-client.ts'
 import { workspacePackages } from './workspace-packages.ts'
-import { StaleIndexError, type BenchmarkAdapter } from './benchmark-adapter.ts'
+import { StaleIndexError, type PersistentAdapter } from './benchmark-adapter.ts'
 
 const version = '2.1.3'
 const reason = 'One-hop impact includes calls and may miss imports without calls.'
 
-export function codebaseIndex(): BenchmarkAdapter {
+export function codebaseIndex(): PersistentAdapter {
   const home = resolve('.benchmark/cbi')
   const env = { HOME: home, XDG_CACHE_HOME: home }
   const command = join(home, 'bin/codebase-index')
@@ -44,11 +44,23 @@ export function codebaseIndex(): BenchmarkAdapter {
       if (stats.parse_failed !== 0 || !stats.indexed || !stats.symbols)
         throw new Error('Incomplete index. Check npm run setup:cbi. ' + stdout)
       session = await connectMcp({ command, cwd, env, args: ['mcp', '--root', cwd] })
+      await this.indexedAt()
+      return { version }
+    },
+    async restart() {
+      await this.dispose()
+      session = await connectMcp({ command, cwd, env, args: ['mcp', '--root', cwd] })
+    },
+    async refresh() {
+      await runCli({ command, cwd, env, args: ['--root', cwd, 'update', '--all'] })
+    },
+    async indexedAt() {
       const { data } = await request('healthcheck')
       if (data.package_version !== version || data.root !== cwd ||
           data.index.path !== join(cwd, '.claude/cache/codebase-index/index.sqlite'))
         throw new Error('Unexpected Codebase Index version or workspace')
-      return { version: data.package_version }
+      if (!data.index.built_at) throw new Error('Missing build timestamp')
+      return data.index.built_at
     },
     async capabilities() {
       if (!session) throw new Error('Index first')

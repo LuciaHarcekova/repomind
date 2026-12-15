@@ -22,6 +22,13 @@ export interface BenchmarkAdapter {
   dispose(): Promise<void>
 }
 
+export interface PersistentAdapter extends BenchmarkAdapter {
+  /** Reconnect to the same workspace without requesting indexing. */
+  restart(): Promise<void>
+  indexedAt(): Promise<string>
+  refresh(): Promise<void>
+}
+
 export async function withAdapter<T>(
   adapter: BenchmarkAdapter,
   workspace: Workspace,

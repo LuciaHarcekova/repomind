@@ -18,7 +18,8 @@
     "ground-truth": "node src/ground-truth.ts",
     "check:links": "node --test tests/integration/workspace-links.test.ts",
     "benchmark:freshness": "node src/freshness.ts",
-    "benchmark:changes": "node src/workspace-changes.ts"
+    "benchmark:changes": "node src/workspace-changes.ts",
+    "benchmark:offline": "/usr/bin/sandbox-exec -f scripts/offline.sb node src/offline.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

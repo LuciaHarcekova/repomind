@@ -1,7 +1,7 @@
 import { join, resolve, sep } from 'node:path'
 import { runCli } from '../clients/cli-client.ts'
 import { connectMcp } from '../clients/mcp-client.ts'
-import type { BenchmarkAdapter } from './benchmark-adapter.ts'
+import type { PersistentAdapter } from './benchmark-adapter.ts'
 import { workspacePackages } from './workspace-packages.ts'
 
 const command = resolve('.benchmark/cbm/codebase-memory-mcp')
@@ -9,11 +9,12 @@ const version = '0.13.0'
 const callReason = 'Callers are candidates only. An import need not call the imported symbol.'
 
 // CALLS is an explicit diagnostic mode, never a fallback for an empty IMPORTS query.
-export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): BenchmarkAdapter {
+export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): PersistentAdapter {
   let session: Awaited<ReturnType<typeof connectMcp>> | undefined
   let packages: ReturnType<typeof workspacePackages>
   let project: string
   let root: string
+  let home: string
 
   async function request(name: string, args: Record<string, unknown>) {
     if (!session) throw new Error('Initialize Codebase Memory first')
@@ -31,7 +32,7 @@ export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): Benchmark
     async initialize(workspace) {
       root = resolve(workspace.root)
       packages = workspacePackages(root)
-      const home = resolve(workspace.cacheDir)
+      home = resolve(workspace.cacheDir)
       const config = { command, cwd: root, env: { HOME: home, CBM_CACHE_DIR: join(home, 'cbm') } }
       const { stdout, stderr } = await runCli({ ...config, args: ['--version'] })
       if ((stdout + stderr).trim() !== 'codebase-memory-mcp ' + version)
@@ -43,10 +44,23 @@ export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): Benchmark
       if (!data.project || !data.nodes || data.parse_unusable_count !== 0)
         throw new Error('Incomplete Codebase Memory index')
       project = data.project
+      await this.indexedAt()
+      return { version }
+    },
+    async restart() {
+      await this.dispose()
+      session = await connectMcp({ command, cwd: root, args: ['--ui=false'],
+        env: { HOME: home, CBM_CACHE_DIR: join(home, 'cbm') } })
+    },
+    async refresh() {
+      await this.index()
+    },
+    async indexedAt() {
       const { data: status } = await request('index_status', { project, format: 'json' })
       if (status.status !== 'ready' || status.root_path !== root || status.project !== project)
         throw new Error('Unexpected or unavailable Codebase Memory project')
-      return { version }
+      if (!status.indexed_at) throw new Error('Missing index timestamp')
+      return status.indexed_at
     },
     async capabilities() {
       if (!session) throw new Error('Initialize Codebase Memory first')
