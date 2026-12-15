@@ -25,6 +25,82 @@ function row(...fields: (number | string)[]) {
 
 const short = (name: string) => name.replace(/^@fixture\//, '')
 
+type Result = Extract<Run, { results: unknown }>['results'][number]
+
+function average(values: (number | null)[]) {
+  const defined = values.filter(v => v !== null)
+  if (!defined.length) return '—'
+  const mean = defined.reduce((sum, n) => sum + n, 0) / defined.length
+  return (mean * 100).toFixed(1) + '% (' + defined.length + ')'
+}
+
+function summary(runs: Run[], repetitions: number) {
+  const scores = [
+    '## Accuracy and diagnostic matches', '',
+    'Each scenario has equal weight. Parentheses show how many scenarios have a defined score. A dash means undefined. Empty sets can match exactly with undefined F1.', '',
+    '| Operation | Evidence | Precision | Recall | F1 | Exact |',
+    '| --- | --- | ---: | ---: | ---: | ---: |',
+  ]
+  const coverage = [
+    '## Capability coverage', '',
+    'Counts describe planned queries. Direct and partial count completed answers. Missing includes queries blocked by startup errors.', '',
+    '| Operation | Planned | Direct | Partial | Unsupported | Errors | Timeouts | Missing |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+  ]
+  const reliability = [
+    '## Reliability', '',
+    'Success measures execution, regardless of correctness. Consistency measures how often the most common answer recurs. Latency spans fully timed scenarios.', '',
+    '| Operation | Successful executions | Error rate | Timeout rate | Consistency | Median query (ms) | Min–max (ms) |',
+    '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
+  ]
+  for (const id of new Set(runs.map(run => run.id))) {
+    const label = labels[id] ?? id
+    const group = runs.filter(run => run.id === id)
+    const results = group.flatMap(run => 'results' in run ? run.results : [])
+    const planned = group.reduce((n, run) => n + ('results' in run ? run.results.length : 1) * repetitions, 0)
+    const attempts = results.flatMap(r => r.attempts)
+    const direct = attempts.filter(a => a.status === 'ok').length
+    const partial = attempts.filter(a => a.status === 'partial').length
+    const unsupported = attempts.filter(a => a.status === 'unsupported').length
+    const errors = attempts.filter(a => a.status === 'error')
+    const timeouts = errors.filter(a => a.timedOut).length
+    coverage.push(row(label, planned, direct, partial, unsupported, errors.length - timeouts, timeouts, planned - attempts.length))
+
+    const complete = results.filter(r => r.attempts.length === repetitions)
+    for (const key of ['accuracy', 'diagnostic'] as const) {
+      const sets = complete.map(r => r[key]).filter(s => s.exact.count > 0)
+      if (!sets.length) continue
+      scores.push(row(label, key === 'accuracy' ? 'Direct' : 'Partial',
+        ...(['precision', 'recall', 'f1', 'exact'] as const).map(metric => average(sets.map(s => s[metric].mean)))))
+    }
+
+    const times = complete.flatMap(r => r.reliability.latency ? r.attempts.flatMap(a =>
+      a.durationMs === null ? [] : [a.durationMs]) : []).sort((a, b) => a - b)
+    const mid = Math.floor(times.length / 2)
+    const median = times.length ? (times[mid] + times[times.length - mid - 1]) / 2 : null
+    const supported = attempts.length - unsupported
+    const rate = (n: number) => supported ? (100 * n / supported).toFixed(1) + '%' : '—'
+    reliability.push(row(label, supported ? (direct + partial) + '/' + supported : '—',
+      rate(errors.length - timeouts), rate(timeouts), average(complete.map(r => r.reliability.consistency)), median?.toFixed(2) ?? '—',
+      times.length ? times[0].toFixed(2) + '–' + times[times.length - 1].toFixed(2) : '—'))
+  }
+  return [...scores, '', ...coverage, '', ...reliability, '']
+}
+
+function detail(operation: string, result: Result) {
+  const lines = []
+  for (const key of ['accuracy', 'diagnostic'] as const) {
+    const scores = result[key]
+    if (!scores.exact.count) continue
+    const rate = (n: number | null) => n === null ? '—' : (100 * n).toFixed(1) + '%'
+    const latency = result.reliability.latency
+    lines.push(row(operation, key === 'accuracy' ? 'Direct' : 'Partial',
+      rate(scores.precision.mean), rate(scores.recall.mean), rate(scores.f1.mean),
+      rate(result.reliability.consistency), latency ? latency.rangeMs.toFixed(2) : '—'))
+  }
+  return lines
+}
+
 export function renderReport({ started, machine, repetitions, runs }: Batch) {
   const lines = [
     '# Workspace dependency benchmark', '',
@@ -32,6 +108,9 @@ export function renderReport({ started, machine, repetitions, runs }: Batch) {
     'Exact counts compare returned packages with the expected direct importers. Only direct import queries can pass. Impact and call results are partial evidence.', '',
     'Ready time includes startup and indexing. Query medians require all repetitions. Bytes are the mean response size across completed queries.', '',
   ]
+  const results = runs.flatMap(run => 'results' in run ? run.results : [])
+  const scored = results.length > 0 && results.every(r => r.accuracy && r.diagnostic && r.reliability)
+  if (scored) lines.push(...summary(runs, repetitions))
   const legacy = { original: 'Original fixture', 'no-call': 'Import without a call' }
   const names: Record<string, string> = { ...legacy, ...Object.fromEntries(
     Object.entries(scenarios).map(([id, scenario]) => [id, id + ' · ' + scenario.name])) }
@@ -46,7 +125,8 @@ export function renderReport({ started, machine, repetitions, runs }: Batch) {
       const attempts = run.results.flatMap(r => r.attempts)
       const completed = attempts.filter(a => 'exact' in a)
       if (completed.length !== run.results.length * repetitions)
-        return attempts.some(a => a.status === 'error') ? 'Error' : 'Incomplete'
+        return attempts.some(a => a.status === 'error') ? 'Error'
+          : attempts.some(a => a.status === 'unsupported') ? 'Unsupported' : 'Incomplete'
       return completed.filter(a => a.exact).length + '/' + completed.length
     }
     lines.push(row(labels[id] ?? id, ...variants.map(score)))
@@ -60,6 +140,7 @@ export function renderReport({ started, machine, repetitions, runs }: Batch) {
     if (variant === 'no-call') lines.push('Database reads `normalize.name` without calling `normalize`. Its import stays in place.', '')
     if (hashes.size > 1) lines.push('**Warning — fixture hashes differ. Avoid comparing these runs.**', '')
     for (const hash of hashes) lines.push('Fixture SHA-256 `' + hash + '`', '')
+    const details: string[] = []
     const notes = new Set<string>()
     lines.push('| Tool and operation | Version | Ready (ms) | Target | Exact | Median (ms) | Bytes | Missing | Extra | Status |',
       '| --- | --- | ---: | --- | ---: | ---: | ---: | --- | --- | --- |')
@@ -71,6 +152,7 @@ export function renderReport({ started, machine, repetitions, runs }: Batch) {
         continue
       }
       for (const result of run.results) {
+        if (scored && result.attempts.length === repetitions) details.push(...detail(label, result))
         const completed = result.attempts.filter(a => 'exact' in a)
         const names = (key: 'missing' | 'extra') => completed.length
           ? [...new Set(completed.flatMap(a => a[key]))].map(short).join(', ') || 'None' : '—'
@@ -87,6 +169,9 @@ export function renderReport({ started, machine, repetitions, runs }: Batch) {
       }
     }
     lines.push('')
+    if (details.length) lines.push(
+      '| Operation | Evidence | Precision | Recall | F1 | Consistency | Range (ms) |',
+      '| --- | --- | ---: | ---: | ---: | ---: | ---: |', ...details, '')
     for (const note of notes) lines.push('- ' + note.replace(/[\r\n]+/g, ' '))
     lines.push('')
   }

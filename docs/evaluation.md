@@ -56,6 +56,10 @@ Store undefined ratios as `null` and display them as **—**. An empty answer is
 
 Average defined scores across repetitions, then weight each scenario equally. Report sample counts. Keep partial evidence separate from direct accuracy. Exclude errors and unsupported operations from accuracy averages and show their counts.
 
+## Reading the report
+
+Run `npm run benchmark:report` to refresh the latest Markdown report. Parentheses show how many scenarios contributed to each mean. Check recall alongside precision. Empty answers have undefined precision, even when they miss every importer. The coverage table counts attempts by evidence type and execution outcome.
+
 ## Reliability
 
 Each JSON result includes `reliability` for one target, variant, and query mode. Rates use fractions from 0 to 1. Missing and unsupported attempts are counted separately.

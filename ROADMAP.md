@@ -68,7 +68,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 - [x] 5.5 Measure consistency, execution success, and latency variation.
 - [x] 5.6 Verify [seven correctness scenarios](fixtures/README.md#correctness-scenarios), including linked and unlinked workspaces.
 - [x] 5.7 Generate reference answers and score all seven scenarios in the benchmark runner.
-- [ ] 5.8 Add accuracy and reliability to Markdown reports.
+- [x] 5.8 Report accuracy, partial evidence, capability coverage, and reliability in Markdown.
 - [ ] 5.9 Run and independently verify the expanded benchmark.
 
 ## Next milestones
