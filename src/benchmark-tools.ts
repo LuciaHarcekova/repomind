@@ -8,8 +8,7 @@ import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { arch, cpus, platform, release } from 'node:os'
 import { join } from 'node:path'
 import { withAdapter, type BenchmarkAdapter } from './adapters/benchmark-adapter.ts'
-import { codebaseIndex } from './adapters/codebase-index.ts'
-import { codebaseMemory } from './adapters/codebase-memory.ts'
+import { modes } from './tool-registry.ts'
 
 const repetitions = 3
 
@@ -73,7 +72,8 @@ async function main() {
   const machine = { platform: platform(), release: release(), arch: arch(), cpu: cpus()[0]?.model, node: process.version }
   const runs = []
   for (const variant of Object.keys(scenarios) as ScenarioId[]) {
-    for (const adapter of [codebaseIndex(), codebaseMemory(), codebaseMemory('CALLS')]) {
+    for (const mode of modes) {
+      const { adapter } = mode.create()
       const run = await benchmark(adapter, variant)
       runs.push(run)
       if ('error' in run) {

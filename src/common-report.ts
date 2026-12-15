@@ -1,3 +1,4 @@
+import { modes } from './tool-registry.ts'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
@@ -6,7 +7,7 @@ type Edit = { status: string; recoveryMs: number | null }
 type Run = { id: string; version: string }
 type Probe = { test: string; probe?: string; score?: Score; fullBody?: boolean; repeats?: { score: Score }[]; medianMs?: number }
 type Resource = { tool: string; readyMs: number; indexBytes: number; peakRssBytes: number; cpuMs: number }
-const tools = ['codebase-index', 'codebase-memory', 'codebase-memory-calls']
+const tools = modes.map(mode => mode.id)
 const labels = ['Function', 'Direct', 'Transitive', 'Reverse', 'Affected files', 'Affected apps',
   'Full source', 'Repeat median', 'Related function']
 

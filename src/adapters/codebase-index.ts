@@ -1,3 +1,4 @@
+import { indexTool } from '../tool-config.ts'
 import { existsSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { runCli } from '../clients/cli-client.ts'
@@ -5,7 +6,7 @@ import { connectMcp } from '../clients/mcp-client.ts'
 import { workspacePackages } from './workspace-packages.ts'
 import { StaleIndexError, type PersistentAdapter } from './benchmark-adapter.ts'
 
-const version = '2.1.3'
+const { version } = indexTool
 const reason = 'One-hop impact includes calls and may miss imports without calls.'
 
 type RetrievalOperation = 'find_symbol' | 'impact_of' | 'impact_of_diff' | 'search_code'
@@ -37,10 +38,10 @@ export function codebaseIndex(): RetrievalAdapter {
   }
 
   return {
-    id: 'codebase-index',
+    id: indexTool.id,
     async initialize(workspace) {
       cwd = resolve(workspace.root)
-      if (existsSync(join(cwd, '.claude/cache/codebase-index')))
+      if (existsSync(indexTool.storage(cwd)))
         throw new Error('Use a disposable workspace with no existing Codebase Index cache')
       packages = workspacePackages(cwd)
     },
@@ -63,7 +64,7 @@ export function codebaseIndex(): RetrievalAdapter {
     async indexedAt() {
       const { data } = await request('healthcheck')
       if (data.package_version !== version || data.root !== cwd ||
-          data.index.path !== join(cwd, '.claude/cache/codebase-index/index.sqlite'))
+          data.index.path !== join(indexTool.storage(cwd), 'index.sqlite'))
         throw new Error('Unexpected Codebase Index version or workspace')
       if (!data.index.built_at) throw new Error('Missing build timestamp')
       return data.index.built_at

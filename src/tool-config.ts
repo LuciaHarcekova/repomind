@@ -1,0 +1,17 @@
+import { join, resolve } from 'node:path'
+
+// Setup scripts and runtime checks share these pins.
+export const indexTool = { id: 'codebase-index', name: 'Codebase Index', version: '2.1.3',
+  storage: (root: string) => join(root, '.claude/cache/codebase-index'),
+} as const
+export const memoryTool = { id: 'codebase-memory', name: 'Codebase Memory', version: '0.13.0',
+  command: resolve('.benchmark/cbm/codebase-memory-mcp'),
+  storage: (home: string) => join(home, 'cbm'),
+} as const
+export const callsId = 'codebase-memory-calls'
+
+if (import.meta.main) {
+  const tool = [indexTool, memoryTool].find(entry => entry.id === process.argv[2])
+  if (!tool) throw new Error('Unknown tool ID')
+  console.log(tool.version)
+}

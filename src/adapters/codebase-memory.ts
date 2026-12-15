@@ -1,11 +1,12 @@
+import { callsId, memoryTool } from '../tool-config.ts'
 import { join, resolve, sep } from 'node:path'
 import { runCli } from '../clients/cli-client.ts'
 import { connectMcp } from '../clients/mcp-client.ts'
 import type { PersistentAdapter } from './benchmark-adapter.ts'
 import { workspacePackages } from './workspace-packages.ts'
 
-const command = resolve('.benchmark/cbm/codebase-memory-mcp')
-const version = '0.13.0'
+const command = memoryTool.command
+const { version } = memoryTool
 const callReason = 'Callers are candidates only. An import need not call the imported symbol.'
 
 // CALLS is an explicit diagnostic mode, never a fallback for an empty IMPORTS query.
@@ -33,12 +34,12 @@ export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): Retrieval
   }
 
   return {
-    id: edge === 'IMPORTS' ? 'codebase-memory' : 'codebase-memory-calls',
+    id: edge === 'IMPORTS' ? memoryTool.id : callsId,
     async initialize(workspace) {
       root = resolve(workspace.root)
       packages = workspacePackages(root)
       home = resolve(workspace.cacheDir)
-      const config = { command, cwd: root, env: { HOME: home, CBM_CACHE_DIR: join(home, 'cbm') } }
+      const config = { command, cwd: root, env: { HOME: home, CBM_CACHE_DIR: memoryTool.storage(home) } }
       const { stdout, stderr } = await runCli({ ...config, args: ['--version'] })
       if ((stdout + stderr).trim() !== 'codebase-memory-mcp ' + version)
         throw new Error('Expected Codebase Memory MCP ' + version)
@@ -55,7 +56,7 @@ export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): Retrieval
     async restart() {
       await this.dispose()
       session = await connectMcp({ command, cwd: root, args: ['--ui=false'],
-        env: { HOME: home, CBM_CACHE_DIR: join(home, 'cbm') } })
+        env: { HOME: home, CBM_CACHE_DIR: memoryTool.storage(home) } })
     },
     async refresh() {
       await this.index()

@@ -68,13 +68,13 @@ Start timing before the first CLI or server launch with an empty cache. Record t
 
 ## Adding a third tool
 
-Keep the [adapter lifecycle](../src/adapters/benchmark-adapter.ts), isolated workspaces, CLI and MCP clients, and [scoring rules](../src/evaluator.ts). A new adapter alone cannot join the full suite. Each runner currently selects its own tools.
+Keep the [adapter lifecycle](../src/adapters/benchmark-adapter.ts), isolated workspaces, CLI and MCP clients, and [scoring rules](../src/evaluator.ts). A new adapter alone cannot join the full suite. The runners share a registry. Selection and report layout still need to support arbitrary tool sets.
 
 | Area | Current constraint | Change |
 | --- | --- | --- |
 | [Capabilities](../src/types/capabilities.ts) | Only direct importers are declared. | Map B01–B25 to required operations. Distinguish unsupported operations, partial evidence and failed runs. |
 | [Retrieval](../src/retrieval.ts) and [boundaries](../src/boundaries.ts) | Two concrete adapters determine MCP queries and response parsing. | Move symbol, dependency, snippet and diff translation into adapters. Keep fixtures and scoring shared. |
-| [Resources](../src/resources.ts) | Storage paths and process tracking depend on tool IDs. | Register storage and process information per tool. |
+| [Resources](../src/resources.ts) | The sampler requires macOS. | Each primary mode now supplies its storage path and optional daemon. |
 | [Suite](../src/common-suite.ts) | Six scripts run in sequence without a shared tool selection. | Resolve tool IDs once and pass them to each runner. Create fresh adapters per run. |
 | [Common report](../src/common-report.ts) | Fixed columns and positional version checks assume two tools. | Record selected IDs, versions and modes in the manifest. Match results by ID and mode. |
 
@@ -93,3 +93,9 @@ The [matrix](../src/benchmark-capabilities.ts) maps each probe to required opera
 | Unsupported | The selected mode lacks a required operation. |
 
 A mismatch or timeout remains a measured result. Both primary modes can attempt B01–B25. Memory Calls covers B14–B19 as a diagnostic mode. B25 checks symbol visibility only.
+
+## Tool registry
+
+[Tool configuration](../src/tool-config.ts) defines IDs, version pins and storage paths. Setup scripts and adapters read the same pins.
+
+The [registry](../src/tool-registry.ts) pairs each query mode with a capability profile, label and fresh adapter factory. Resource, retrieval and boundary probes use primary modes. Correctness, freshness, workspace changes and offline checks also run Memory Calls.

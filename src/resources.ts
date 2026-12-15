@@ -1,15 +1,13 @@
 import { execFile } from 'node:child_process'
 import { mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { arch, cpus, platform, release } from 'node:os'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
-import { codebaseIndex } from './adapters/codebase-index.ts'
-import { codebaseMemory } from './adapters/codebase-memory.ts'
+import { primaryModes, type PrimaryMode } from './tool-registry.ts'
 
 const execute = promisify(execFile)
-const binary = resolve('.benchmark/cbm/codebase-memory-mcp')
 
 export function parseProcesses(stdout: string) {
   return stdout.split('\n').flatMap(line => {
@@ -79,13 +77,12 @@ export function storage(root: string) {
   return { cacheBytes, indexBytes }
 }
 
-async function run(tool: 'codebase-index' | 'codebase-memory') {
+async function run(mode: PrimaryMode) {
   return withScenario('E04', async workspace => {
-    const adapter = tool === 'codebase-index' ? codebaseIndex() : codebaseMemory()
-    const cache = tool === 'codebase-index' ? join(workspace.root, '.claude/cache/codebase-index')
-      : join(workspace.cacheDir, 'cbm')
+    const { adapter } = mode.create()
+    const cache = mode.storage(workspace)
     const existing = new Set((await snapshot()).map(row => row.pid))
-    const monitor = sampler(process.pid, existing, tool === 'codebase-memory' ? binary : undefined)
+    const monitor = sampler(process.pid, existing, mode.daemon)
     let active = true
     const sample = async () => {
       while (active) {
@@ -107,7 +104,7 @@ async function run(tool: 'codebase-index' | 'codebase-memory') {
       await adapter.dispose()
     }
     if (failure) throw failure
-    return { tool, version, readyMs, ...monitor.result(), ...storage(cache) }
+    return { tool: mode.id, version, readyMs, ...monitor.result(), ...storage(cache) }
   })
 }
 
@@ -116,10 +113,10 @@ if (import.meta.main) {
   const started = new Date().toISOString()
   const runs: (Awaited<ReturnType<typeof run>> & { repetition: number })[] = []
   for (let repetition = 1; repetition <= 3; repetition++) {
-    for (const tool of ['codebase-index', 'codebase-memory'] as const) {
+    for (const tool of primaryModes) {
       const result = await run(tool)
       runs.push({ repetition, ...result })
-      console.log(tool, repetition, result.samples, 'samples')
+      console.log(tool.id, repetition, result.samples, 'samples')
     }
   }
   mkdirSync('.benchmark/resources', { recursive: true })

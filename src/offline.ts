@@ -4,8 +4,7 @@ import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { withAdapter, type PersistentAdapter } from './adapters/benchmark-adapter.ts'
-import { codebaseIndex } from './adapters/codebase-index.ts'
-import { codebaseMemory } from './adapters/codebase-memory.ts'
+import { modes } from './tool-registry.ts'
 import { measure } from './clients/process.ts'
 import { observe, reference, task } from './freshness.ts'
 
@@ -64,7 +63,8 @@ if (import.meta.main) {
   await verifyBlock('::1')
   const started = new Date().toISOString()
   const runs = []
-  for (const adapter of [codebaseIndex(), codebaseMemory(), codebaseMemory('CALLS')]) {
+  for (const mode of modes) {
+    const { adapter } = mode.create()
     try {
       const run = await checkPersistence(adapter)
       runs.push(run)

@@ -3,15 +3,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { withAdapter } from './adapters/benchmark-adapter.ts'
-import { codebaseIndex } from './adapters/codebase-index.ts'
-import { codebaseMemory } from './adapters/codebase-memory.ts'
+import { primaryModes, type PrimaryMode } from './tool-registry.ts'
 import { groundTruth } from './ground-truth.ts'
 import { evaluatePackages } from './evaluator.ts'
 import { measure } from './clients/process.ts'
 
-type Index = ReturnType<typeof codebaseIndex>
-type Memory = ReturnType<typeof codebaseMemory>
-export type Tool = { kind: 'impact'; adapter: Index } | { kind: 'imports'; adapter: Memory }
+export type Tool = ReturnType<PrimaryMode['create']>
 
 const shared = 'packages/shared/index.ts'
 const database = 'packages/database/index.ts'
@@ -154,7 +151,8 @@ export async function retrieval(tool: Tool) {
 if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
-  for (const tool of [{kind:'impact', adapter:codebaseIndex()}, {kind:'imports', adapter:codebaseMemory()}] as const) {
+  for (const mode of primaryModes) {
+    const tool = mode.create()
     try {
       const run = await retrieval(tool)
       runs.push(run)

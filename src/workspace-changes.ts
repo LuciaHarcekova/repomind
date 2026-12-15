@@ -3,8 +3,7 @@ import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from '
 import { join } from 'node:path'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { withAdapter, type BenchmarkAdapter } from './adapters/benchmark-adapter.ts'
-import { codebaseIndex } from './adapters/codebase-index.ts'
-import { codebaseMemory } from './adapters/codebase-memory.ts'
+import { modes } from './tool-registry.ts'
 import { matches, observe, poll, reference, settings, task } from './freshness.ts'
 
 export const changes = ['B15-delete', 'B15-move', 'B16-branch', 'B17-edit'] as const
@@ -72,8 +71,8 @@ if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
   for (const change of changes) {
-    for (const factory of [codebaseIndex, codebaseMemory, () => codebaseMemory('CALLS')]) {
-      const id = factory().id
+    for (const { id, create } of modes) {
+      const factory = () => create().adapter
       try {
         const run = await checkChange(factory, change)
         runs.push(run)

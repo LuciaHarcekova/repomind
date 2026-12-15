@@ -1,3 +1,4 @@
+import { callsId, indexTool, memoryTool } from './tool-config.ts'
 import type { Capabilities, Evidence } from './types/capabilities.ts'
 
 // Requirements describe how to attempt a probe. Correctness is scored after execution.
@@ -44,15 +45,15 @@ export type Profile = Partial<Observations & Readonly<Record<GraphOperation, Evi
 
 // Calls are a diagnostic query mode. Resource measurements belong to the primary mode.
 export const profiles = {
-  'codebase-index': {
+  [indexTool.id]: {
     ...shared, ...persistence, 'direct-importers': 'impact',
     dependencies: 'impact', transitive: 'impact', reverse: 'impact',
   },
-  'codebase-memory': {
+  [memoryTool.id]: {
     ...shared, ...persistence, 'direct-importers': 'imports',
     dependencies: 'imports', transitive: 'imports', reverse: 'imports',
   },
-  'codebase-memory-calls': { ...persistence, 'direct-importers': 'calls' },
+  [callsId]: { ...persistence, 'direct-importers': 'calls' },
 } as const satisfies Record<string, Profile>
 
 export function benchmarkSupport(id: BenchmarkId, profile: Profile, runtime?: Capabilities) {

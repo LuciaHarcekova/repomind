@@ -3,8 +3,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { withAdapter, type Workspace } from './adapters/benchmark-adapter.ts'
-import { codebaseIndex } from './adapters/codebase-index.ts'
-import { codebaseMemory } from './adapters/codebase-memory.ts'
+import { primaryModes } from './tool-registry.ts'
 import { dependencies, lookup, type Tool } from './retrieval.ts'
 import { evaluatePackages } from './evaluator.ts'
 
@@ -76,8 +75,7 @@ export async function boundaries(create: () => Tool) {
 if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
-  for (const create of [() => ({ kind: 'impact', adapter: codebaseIndex() } as const),
-    () => ({ kind: 'imports', adapter: codebaseMemory() } as const)]) {
+  for (const { id, create } of primaryModes) {
     try {
       const run = await boundaries(create)
       runs.push(run)
@@ -87,7 +85,7 @@ if (import.meta.main) {
         console.log(r.test, r.probe, r.error ?? (r.score?.exact ? 'exact' : 'mismatch'), r.files)
       }
     } catch (error) {
-      runs.push({ id: create().adapter.id, error: String(error) })
+      runs.push({ id, error: String(error) })
       console.error(error)
       process.exitCode = 1
     }

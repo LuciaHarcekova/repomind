@@ -1,3 +1,4 @@
+import { modes } from './tool-registry.ts'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { scenarios } from '../benchmarks/correctness/scenarios.ts'
@@ -13,11 +14,7 @@ export interface Batch {
   runs: Run[]
 }
 
-const labels: Record<string, string> = {
-  'codebase-index': 'Codebase Index · Impact',
-  'codebase-memory': 'Codebase Memory · Imports',
-  'codebase-memory-calls': 'Codebase Memory · Calls',
-}
+const labels = Object.fromEntries(modes.map(mode => [mode.id, mode.label]))
 
 function row(...fields: (number | string)[]) {
   return '| ' + fields.map(v => String(v).replaceAll('|', '\\|').replace(/[\r\n]+/g, ' ')).join(' | ') + ' |'
