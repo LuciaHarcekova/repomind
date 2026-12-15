@@ -59,6 +59,18 @@ Run `npm run benchmark:tools` after [setup](docs/tool-integrations.md). Each run
 
 Rebuild the latest report with `npm run benchmark:report` or select a run with `npm run benchmark:report -- <path-to-json>`.
 
+## Phase 5 · Correctness evaluation
+
+- [x] 5.1 Define [evaluation rules and scoring examples](docs/evaluation.md).
+- [ ] 5.2 Generate reference answers from TypeScript imports and verify them against the fixture.
+- [ ] 5.3 Calculate precision, recall, F1, and exact matches.
+- [ ] 5.4 Separate direct import evidence from call and impact estimates.
+- [ ] 5.5 Measure consistency, execution success, and latency variation.
+- [ ] 5.6 Expand fixtures, including linked and unlinked workspaces.
+- [ ] 5.7 Integrate scoring into the benchmark runner.
+- [ ] 5.8 Add accuracy and reliability to Markdown reports.
+- [ ] 5.9 Run and independently verify the expanded benchmark.
+
 ## Next milestones
 
 1. Test freshness, persistence, offline use, and resource consumption.
