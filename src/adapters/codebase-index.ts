@@ -8,7 +8,12 @@ import { StaleIndexError, type PersistentAdapter } from './benchmark-adapter.ts'
 const version = '2.1.3'
 const reason = 'One-hop impact includes calls and may miss imports without calls.'
 
-export function codebaseIndex(): PersistentAdapter {
+type RetrievalOperation = 'find_symbol' | 'impact_of' | 'impact_of_diff' | 'search_code'
+type RetrievalAdapter = PersistentAdapter & {
+  retrieve(name: RetrievalOperation, args: Record<string, unknown>): Promise<{ data: Record<string, unknown>; responseBytes: number }>
+}
+
+export function codebaseIndex(): RetrievalAdapter {
   const home = resolve('.benchmark/cbi')
   const env = { HOME: home, XDG_CACHE_HOME: home }
   const command = join(home, 'bin/codebase-index')
@@ -91,6 +96,7 @@ export function codebaseIndex(): PersistentAdapter {
       }
       return { status: 'partial', reason, packages: [...names], responseBytes }
     },
+    retrieve: request,
     async dispose() {
       await session?.close()
       session = undefined

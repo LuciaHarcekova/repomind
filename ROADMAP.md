@@ -78,7 +78,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 - [x] 6.3 Verify [Git workspace changes](docs/common-benchmarks.md) (B15–B17).
 - [x] 6.4 Verify [persistence and offline operation](docs/common-benchmarks.md#persistence-and-offline-operation) (B18–B19).
 - [x] 6.5 Measure [startup time, storage, memory and CPU](docs/common-benchmarks.md#resource-consumption) (B01–B04).
-- [ ] 6.6 Expand dependency, impact and context retrieval tests (B05–B13).
+- [x] 6.6 Verify [dependency, impact and context retrieval](docs/common-benchmarks.md#dependency-and-context-retrieval) (B05–B13).
 - [ ] 6.7 Test multiple repositories, complex imports and exclusions (B20–B25).
 - [ ] 6.8 Automate reporting and repeat the suite.
 

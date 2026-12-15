@@ -9,7 +9,12 @@ const version = '0.13.0'
 const callReason = 'Callers are candidates only. An import need not call the imported symbol.'
 
 // CALLS is an explicit diagnostic mode, never a fallback for an empty IMPORTS query.
-export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): PersistentAdapter {
+type RetrievalOperation = 'query_graph' | 'search_graph' | 'detect_changes' | 'get_code_snippet'
+type RetrievalAdapter = PersistentAdapter & {
+  retrieve(name: RetrievalOperation, args: Record<string, unknown>): Promise<{ data: Record<string, unknown>; responseBytes: number }>
+}
+
+export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): RetrievalAdapter {
   let session: Awaited<ReturnType<typeof connectMcp>> | undefined
   let packages: ReturnType<typeof workspacePackages>
   let project: string
@@ -93,6 +98,9 @@ export function codebaseMemory(edge: 'IMPORTS' | 'CALLS' = 'IMPORTS'): Persisten
         return { ...result, status: 'partial', reason: 'Incomplete graph response' }
       if (edge === 'CALLS') return { ...result, status: 'partial', reason: callReason }
       return { ...result, status: 'ok' }
+    },
+    retrieve(name, args) {
+      return request(name, { ...args, project, format: 'json' })
     },
     async dispose() {
       await session?.close()

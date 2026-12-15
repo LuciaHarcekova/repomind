@@ -7,9 +7,9 @@ Run comparable queries against identical [fixtures](../fixtures/README.md). Scor
 | IDs | Test | Measure | Current coverage |
 | --- | --- | --- | --- |
 | B01–B04 | Cold start, index storage, memory, CPU | Ready time, disk bytes, peak RAM, CPU time | Tested on macOS |
-| B05–B08 | Function lookup, direct, transitive and reverse dependencies | Precision, recall, F1, latency | Reverse importers only |
-| B09–B10 | Files and applications affected by a Git diff | Missing and unexpected paths or apps | Planned |
-| B11–B13 | Source retrieval, repeated query, related query | Relevant snippets, bytes, latency change | Repeated query timings only |
+| B05–B08 | Function lookup, direct, transitive and reverse dependencies | Precision, recall, F1, latency | Relative imports tested |
+| B09–B10 | Files and applications affected by a Git diff | Missing and unexpected paths or apps | Database edit tested |
+| B11–B13 | Source retrieval, repeated query, related query | Relevant snippets, bytes, latency change | Source, repeat and follow-up tested |
 | B14–B17 | File edit, rename or deletion, branch switch, uncommitted changes | Time to a correct answer, stale responses | B14–B17 tested |
 | B18 | Restart with an existing index | Correct answers, restart time, rebuild required | MCP sessions tested |
 | B19 | Disable external network access | Local indexing, queries and updates | Tested on macOS |
@@ -94,3 +94,21 @@ Medians of three fresh indexes per tool on the unlinked TypeScript fixture, Appl
 Ready time includes process startup and indexing. Storage counts logical file sizes after shutdown. Total cache includes the project index, auxiliary databases and logs. Installed tools and parser downloads are excluded.
 
 The sampler reads macOS process counters with a 20 ms pause between snapshots. It tracks tool descendants and newly detached Codebase Memory processes matching the local binary. CPU time sums the last observed counters. Peak RSS sums simultaneous resident memory. Sampling can miss short-lived workers and peaks, and shared memory can count more than once. Run without other launches of the same tools. These measurements describe the fixture only.
+
+## Dependency and context retrieval
+
+Run `npm run benchmark:retrieval` after [setup](tool-integrations.md). Results go to `.benchmark/retrieval/`. The disposable fixture uses relative imports and one entry file per package. A tracked change to the database label is present before indexing.
+
+| Test | Codebase Index 2.1.3 | Codebase Memory 0.13.0 |
+| --- | --- | --- |
+| B05 · Locate normalize | Correct file, 6.58 ms | Correct file, 13.20 ms |
+| B06 · Desktop dependencies | Both impact candidates | Both imports |
+| B07 · Desktop → shared in two hops | Found via impact | Missed in one query, found via two steps |
+| B08 · Direct consumers of shared | Both impact candidates | Both importers |
+| B09 · Affected files excluding changed source | Desktop entry only | Desktop entry only |
+| B10 · Apps derived from B09 paths | Desktop only | Desktop only |
+| B11 · Complete normalize source | Incomplete, 1,087 response bytes | Complete, 512 response bytes |
+| B12 · Three repeat lookups | All exact, median 1.51 ms | All exact, median 14.06 ms |
+| B13 · Locate related heading function | Correct file | Correct file |
+
+Observed 15 December 2026. B11 uses raw `search_code` results versus `get_code_snippet` with the qualified name discovered in B05. Bytes exclude the earlier lookup. These operations serve different purposes. B12 and B13 measure same-session retrieval. Timing alone cannot establish cache reuse.
