@@ -1,0 +1,31 @@
+# Dependency correctness results
+
+**All 63 paired answers reproduced. No operation found every direct importer across all seven scenarios.**
+
+Two runs on 15 December 2026 used the [TypeScript fixture](../fixtures/README.md#correctness-scenarios) at `e076182`, Apple M2, macOS arm64, and Node 24.15.0. Each run used three fresh query modes with three repetitions per scenario. All 126 queries completed.
+
+| Operation | Evidence | Exact per run | Mean recall | Mean F1 | Median ms, first / repeat |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Codebase Index 2.1.3 · Impact | Partial | 15/21 | 80% | 86.7% | 1.61 / 1.62 |
+| Codebase Memory 0.13.0 · Imports | Direct | 6/21 | 10% | 13.3% | 13.26 / 13.21 |
+| Codebase Memory 0.13.0 · Calls | Partial | 15/21 | 80% | 86.7% | 13.20 / 13.19 |
+
+Recall and F1 average the five scenarios where those scores were defined. Exact counts include the two empty-answer controls. Timings cover queries only.
+
+## Findings
+
+- **Workspace imports** · Installing npm workspace links left the results unchanged. All six exact answers from Imports came from the unused-package and commented-import controls.
+- **Import without a call** · Impact and Calls missed database when it read `normalize.name`. Switching to a relative path recovered database in Imports, which still missed components.
+- **Precision** · Imports returned packages in only one scenario. Its 100% precision there gives little information about coverage.
+
+These findings apply to the pinned operations and fixture. Test additional repositories before recommending a tool.
+
+## Reproduce
+
+After [setup](tool-integrations.md), run `npm run benchmark:tools` twice. Compare the two JSON paths printed by the runner.
+
+```sh
+node scripts/verify-correctness.mjs <first.json> <second.json>
+```
+
+The verifier checks the seven hand-reviewed answers, recomputes scores, and compares fixture hashes, tool versions, and returned package sets. Timing differences are expected.

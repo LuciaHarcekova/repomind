@@ -69,7 +69,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 - [x] 5.6 Verify [seven correctness scenarios](fixtures/README.md#correctness-scenarios), including linked and unlinked workspaces.
 - [x] 5.7 Generate reference answers and score all seven scenarios in the benchmark runner.
 - [x] 5.8 Report accuracy, partial evidence, capability coverage, and reliability in Markdown.
-- [ ] 5.9 Run and independently verify the expanded benchmark.
+- [x] 5.9 [Verify two benchmark runs and document limitations](docs/correctness-results.md).
 
 ## Next milestones
 
