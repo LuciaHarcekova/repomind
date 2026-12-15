@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { test } from 'node:test'
+import { dirname, join } from 'node:path'
+import { test, type TestContext } from 'node:test'
 import { cacheRepository, resolveRepository, withCheckout } from '../src/repository-manager.ts'
 
 test('resolves branches, annotated tags and pinned commits without changing the source', async t => {
@@ -41,7 +41,7 @@ test('rejects unsafe remote inputs before fetching', async () => {
     await assert.rejects(resolveRepository('https://example.org/repo', revision), /revision|branch/)
 })
 
-test('refreshes branches and preserves complete pinned snapshots without the source', async t => {
+function committedSource(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), 'repomind-cache-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
   const root = join(dir, 'source')
@@ -54,6 +54,11 @@ test('refreshes branches and preserves complete pinned snapshots without the sou
   writeFileSync(file, 'first')
   git(root, 'add', 'sample')
   git(root, 'commit', '-qm', 'first')
+  return { root, cache, dir, file, git }
+}
+
+test('refreshes branches and preserves complete pinned snapshots without the source', async t => {
+  const { root, cache, dir, file, git } = committedSource(t)
   const first = await cacheRepository(root, 'main', cache)
   assert.equal(first.reused, false)
   writeFileSync(file, 'second')
@@ -96,4 +101,42 @@ test('two tools share a pin but have independent files, Git refs and caches', as
     })
   })
   assert.equal(git(snapshot.cacheDir, 'branch', '--list', 'tool-local'), '')
+})
+
+test('successful and failed runs clean up and leave the next checkout reproducible', async t => {
+  const { root, cache, file, git } = committedSource(t)
+  writeFileSync(file, 'staged')
+  git(root, 'add', 'sample')
+  writeFileSync(file, 'unstaged')
+  writeFileSync(join(root, 'private'), 'untracked')
+  const before = git(root, 'status', '--porcelain')
+  const snapshot = await cacheRepository(root, 'main', cache)
+  const failure = new Error('simulated tool failure')
+
+  for (const fail of [false, true, false]) {
+    let directory = ''
+    const result = withCheckout(snapshot, async workspace => {
+      directory = dirname(workspace.root)
+      assert.equal(git(workspace.root, 'rev-parse', 'HEAD'), snapshot.commit)
+      assert.equal(git(workspace.root, 'status', '--porcelain'), '')
+      assert.deepEqual(readdirSync(workspace.root).sort(), ['.git', 'sample'])
+      assert.equal(readFileSync(join(workspace.root, 'sample'), 'utf8'), 'first')
+      assert.deepEqual(readdirSync(workspace.cacheDir), [])
+      writeFileSync(join(workspace.root, 'sample'), 'modified')
+      writeFileSync(join(workspace.root, 'generated'), 'output')
+      writeFileSync(join(workspace.cacheDir, 'index'), 'cached')
+      if (fail) throw failure
+      return 'finished'
+    })
+    if (fail) await assert.rejects(result, error => error === failure)
+    else assert.equal(await result, 'finished')
+    assert.ok(directory)
+    assert.equal(existsSync(directory), false)
+    assert.equal(git(root, 'symbolic-ref', '--short', 'HEAD'), 'main')
+    assert.equal(git(root, 'rev-parse', 'HEAD'), snapshot.commit)
+    assert.equal(git(root, 'status', '--porcelain'), before)
+    assert.equal(git(root, 'show', ':sample'), 'staged')
+    assert.equal(readFileSync(file, 'utf8'), 'unstaged')
+    assert.equal(readFileSync(join(root, 'private'), 'utf8'), 'untracked')
+  }
 })

@@ -11,7 +11,7 @@ Compare Codebase Index and Codebase Memory MCP through the Model Context Protoco
 - [x] Accept a local Git repository or HTTPS URL and resolve the requested revision to a commit SHA.
 - [x] Cache the repository under `.benchmark/` and exclude it from Git.
 - [x] Create a disposable checkout at the same SHA for each tool.
-- [ ] Verify cleanup after success and failure. Preserve the original checkout and uncommitted changes.
+- [x] Verify cleanup after success and failure. Preserve the original checkout and uncommitted changes.
 
 **Acceptance test** · Run twice against the same SHA. Both runs start with identical files. Changes in one checkout never appear in another.
 
@@ -87,7 +87,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 - [x] 7.1 Resolve a local repository root or public HTTPS URL to a commit SHA.
 - [x] 7.2 Cache Git objects under `.benchmark/` and reuse pinned commits.
 - [x] 7.3 Create an isolated checkout per tool at the pinned SHA.
-- [ ] 7.4 Verify cleanup and repeatability after successful and failed runs.
+- [x] 7.4 Verify cleanup and repeatability after successful and failed runs.
 
 Run `npm run repo:resolve -- . HEAD` or `npm run repo:resolve -- https://github.com/mongodb-js/compass.git HEAD`. Replace `HEAD` with a branch, tag or full commit SHA. HTTPS resolution uses a temporary shallow fetch. Local edits stay outside the resolved commit.
 
@@ -103,9 +103,10 @@ Replace the URL with a local repository root to cache committed files. Each sour
 
 Resolve and cache once. Call `withCheckout(snapshot, async workspace => …)` for each adapter. Each callback gets a detached checkout with independent Git metadata and a temporary cache directory. Codebase Index shares the installed parser and stores its index inside the checkout.
 
+The [checkout test](tests/repository-manager.test.ts) runs the same pin three times with a simulated failure in the middle. Each run starts clean and removes its checkout and temporary cache. Staged, unstaged and untracked source files remain intact.
+
 ## Next milestones
 
-1. Complete repository management for external benchmarks.
-2. Expand to seven tools and validate the strongest candidates on MongoDB Compass.
-3. Compare agent accuracy, token use, time, and cost against a baseline.
-4. Decide whether to adopt, extend, or build.
+1. Expand to seven tools and validate the strongest candidates on MongoDB Compass.
+2. Compare agent accuracy, token use, time, and cost against a baseline.
+3. Decide whether to adopt, extend, or build.
