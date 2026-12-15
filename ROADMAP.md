@@ -71,9 +71,20 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 - [x] 5.8 Report accuracy, partial evidence, capability coverage, and reliability in Markdown.
 - [x] 5.9 [Verify two benchmark runs and document limitations](docs/correctness-results.md).
 
+## Phase 6 · Common benchmarks
+
+- [x] 6.1 Document [coverage and the first freshness experiment](docs/common-benchmarks.md).
+- [ ] 6.2 Test automatic updates after removing and restoring an import (B14).
+- [ ] 6.3 Test renames, deletions, branch switches and uncommitted changes (B15–B17).
+- [ ] 6.4 Verify persistence and offline operation (B18–B19).
+- [ ] 6.5 Measure index storage, memory and CPU alongside startup time (B01–B04).
+- [ ] 6.6 Expand dependency, impact and context retrieval tests (B05–B13).
+- [ ] 6.7 Test multiple repositories, complex imports and exclusions (B20–B25).
+- [ ] 6.8 Automate reporting and repeat the suite.
+
 ## Next milestones
 
-1. Test freshness, persistence, offline use, and resource consumption.
+1. Complete repository management for external benchmarks.
 2. Expand to seven tools and validate the strongest candidates on MongoDB Compass.
 3. Compare agent accuracy, token use, time, and cost against a baseline.
 4. Decide whether to adopt, extend, or build.
