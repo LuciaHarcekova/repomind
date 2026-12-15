@@ -2,6 +2,14 @@
 
 Run comparable queries against identical [fixtures](../fixtures/README.md). Score each operation separately using the [evaluation rules](evaluation.md). Record unsupported capabilities separately from incorrect answers.
 
+## Repeat the suite
+
+After [setup](tool-integrations.md) on macOS, run `npm run benchmark:common`. The six scripts run sequentially. Each run saves a Markdown comparison and a manifest of raw JSON paths under `.benchmark/common/<timestamp>/`.
+
+Regenerate a report from the repository root with `node src/common-report.ts .benchmark/common/<timestamp>/manifest.json`. Keep the referenced JSON files.
+
+[View the recorded comparison](common-results.md)
+
 ## Coverage
 
 | IDs | Test | Measure | Current coverage |
