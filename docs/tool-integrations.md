@@ -68,15 +68,15 @@ Start timing before the first CLI or server launch with an empty cache. Record t
 
 ## Adding a third tool
 
-Keep the [adapter lifecycle](../src/adapters/benchmark-adapter.ts), isolated workspaces, CLI and MCP clients, and [scoring rules](../src/evaluator.ts). A new adapter alone cannot join the full suite. The runners share a registry. Selection and report layout still need to support arbitrary tool sets.
+Keep the [adapter lifecycle](../src/adapters/benchmark-adapter.ts), isolated workspaces, CLI and MCP clients, and [scoring rules](../src/evaluator.ts). A new adapter alone cannot join the full suite. The runners share a registry. The suite forwards selected tool IDs to each runner.
 
 | Area | Current constraint | Change |
 | --- | --- | --- |
 | [Capabilities](../src/types/capabilities.ts) | Only direct importers are declared. | Map B01–B25 to required operations. Distinguish unsupported operations, partial evidence and failed runs. |
 | [Retrieval](../src/retrieval.ts) and [boundaries](../src/boundaries.ts) | Two concrete adapters determine MCP queries and response parsing. | Move symbol, dependency, snippet and diff translation into adapters. Keep fixtures and scoring shared. |
 | [Resources](../src/resources.ts) | The sampler requires macOS. | Each primary mode now supplies its storage path and optional daemon. |
-| [Suite](../src/common-suite.ts) | Six scripts run in sequence without a shared tool selection. | Resolve tool IDs once and pass them to each runner. Create fresh adapters per run. |
-| [Common report](../src/common-report.ts) | Fixed columns and positional version checks assume two tools. | Record selected IDs, versions and modes in the manifest. Match results by ID and mode. |
+| [Suite](../src/common-suite.ts) | Six scripts run in sequence. | Use the [shared selection](common-benchmarks.md#repeat-the-suite) and create fresh adapters per run. |
+| [Common report](../src/common-report.ts) | Columns follow the selected tools and their registered modes. | Record selected IDs, versions and modes in the manifest. Match results by ID and mode. |
 
 Treat Codebase Memory Imports and Calls as two modes of one tool. Preserve separate scores. Calls and impact remain indirect evidence for direct imports.
 

@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from '
 import { join } from 'node:path'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { withAdapter, type BenchmarkAdapter } from './adapters/benchmark-adapter.ts'
-import { modes } from './tool-registry.ts'
+import { selectTools } from './tool-selection.ts'
 import { matches, observe, poll, reference, settings, task } from './freshness.ts'
 
 export const changes = ['B15-delete', 'B15-move', 'B16-branch', 'B17-edit'] as const
@@ -70,6 +70,7 @@ export async function checkChange(factory: () => BenchmarkAdapter, change: Chang
 if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
+  const { modes } = selectTools()
   for (const change of changes) {
     for (const { id, create } of modes) {
       const factory = () => create().adapter

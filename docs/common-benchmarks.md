@@ -4,7 +4,17 @@ Run comparable queries against identical [fixtures](../fixtures/README.md). Scor
 
 ## Repeat the suite
 
-After [setup](tool-integrations.md) on macOS, run `npm run benchmark:common`. The six scripts run sequentially. Each run saves a Markdown comparison and a manifest of raw JSON paths under `.benchmark/common/<timestamp>/`.
+After [setup](tool-integrations.md) on macOS, choose the tools to run.
+
+```sh
+npm run benchmark:common -- --tools codebase-index
+npm run benchmark:common -- --tools codebase-memory
+npm run benchmark:common -- --tools all
+```
+
+Omitting `--tools` runs all registered tools. Use comma-separated IDs for a subset. Each tool runs once per scheduled repetition in registry order. Memory includes its Calls diagnostic for freshness, workspace changes and offline checks.
+
+The six scripts run sequentially. Each run saves a Markdown comparison and a manifest of raw JSON paths under `.benchmark/common/<timestamp>/`.
 
 Regenerate a report from the repository root with `node src/common-report.ts .benchmark/common/<timestamp>/manifest.json`. Keep the referenced JSON files.
 

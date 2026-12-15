@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
-import { primaryModes, type PrimaryMode } from './tool-registry.ts'
+import type { PrimaryMode } from './tool-registry.ts'
+import { selectTools } from './tool-selection.ts'
 
 const execute = promisify(execFile)
 
@@ -112,8 +113,9 @@ if (import.meta.main) {
   if (platform() !== 'darwin') throw new Error('This sampler requires macOS ps')
   const started = new Date().toISOString()
   const runs: (Awaited<ReturnType<typeof run>> & { repetition: number })[] = []
+  const { primary } = selectTools()
   for (let repetition = 1; repetition <= 3; repetition++) {
-    for (const tool of primaryModes) {
+    for (const tool of primary) {
       const result = await run(tool)
       runs.push({ repetition, ...result })
       console.log(tool.id, repetition, result.samples, 'samples')

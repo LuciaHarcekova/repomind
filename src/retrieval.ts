@@ -3,7 +3,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { withAdapter } from './adapters/benchmark-adapter.ts'
-import { primaryModes, type PrimaryMode } from './tool-registry.ts'
+import type { PrimaryMode } from './tool-registry.ts'
+import { selectTools } from './tool-selection.ts'
 import { groundTruth } from './ground-truth.ts'
 import { evaluatePackages } from './evaluator.ts'
 import { measure } from './clients/process.ts'
@@ -151,7 +152,7 @@ export async function retrieval(tool: Tool) {
 if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
-  for (const mode of primaryModes) {
+  for (const mode of selectTools().primary) {
     const tool = mode.create()
     try {
       const run = await retrieval(tool)

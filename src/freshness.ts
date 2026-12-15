@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { StaleIndexError, withAdapter, type BenchmarkAdapter } from './adapters/benchmark-adapter.ts'
-import { modes } from './tool-registry.ts'
+import { selectTools } from './tool-selection.ts'
 import { groundTruth } from './ground-truth.ts'
 import { evaluatePackages } from './evaluator.ts'
 import type { ObservedResult } from './types/benchmark-result.ts'
@@ -116,7 +116,7 @@ export async function freshness(factory: () => BenchmarkAdapter, options = setti
 if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
-  for (const { id, create } of modes) {
+  for (const { id, create } of selectTools().modes) {
     const factory = () => create().adapter
     try {
       const run = await freshness(factory)

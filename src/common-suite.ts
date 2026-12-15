@@ -1,13 +1,15 @@
+import { selectTools } from './tool-selection.ts'
 import { commonReport } from './common-report.ts'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 
+const { ids } = selectTools()
 const directory = '.benchmark/common/' + new Date().toISOString().replaceAll(':', '-')
 mkdirSync(directory, { recursive: true })
-const manifest: Record<string, string> = {}
+const manifest: Record<string, string | string[]> = { tools: ids }
 for (const name of ['resources', 'retrieval', 'freshness', 'changes', 'offline', 'boundaries']) {
   console.log('Running', name)
-  const output = execFileSync('npm', ['run', 'benchmark:' + name], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
+  const output = execFileSync('npm', ['run', 'benchmark:' + name, '--', '--tools', ids.join(',')], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
   const file = output.trim().split('\n').at(-1)
   if (!file?.startsWith('.benchmark/') || !file.endsWith('.json')) throw new Error(output)
   manifest[name] = file

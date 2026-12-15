@@ -3,7 +3,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
 import { withAdapter, type Workspace } from './adapters/benchmark-adapter.ts'
-import { primaryModes } from './tool-registry.ts'
+import { selectTools } from './tool-selection.ts'
 import { dependencies, lookup, type Tool } from './retrieval.ts'
 import { evaluatePackages } from './evaluator.ts'
 
@@ -75,7 +75,7 @@ export async function boundaries(create: () => Tool) {
 if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
-  for (const { id, create } of primaryModes) {
+  for (const { id, create } of selectTools().primary) {
     try {
       const run = await boundaries(create)
       runs.push(run)

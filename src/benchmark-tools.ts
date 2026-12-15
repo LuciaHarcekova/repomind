@@ -8,7 +8,7 @@ import { globSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { arch, cpus, platform, release } from 'node:os'
 import { join } from 'node:path'
 import { withAdapter, type BenchmarkAdapter } from './adapters/benchmark-adapter.ts'
-import { modes } from './tool-registry.ts'
+import { selectTools } from './tool-selection.ts'
 
 const repetitions = 3
 
@@ -71,6 +71,7 @@ async function main() {
   const started = new Date().toISOString()
   const machine = { platform: platform(), release: release(), arch: arch(), cpu: cpus()[0]?.model, node: process.version }
   const runs = []
+  const { modes } = selectTools()
   for (const variant of Object.keys(scenarios) as ScenarioId[]) {
     for (const mode of modes) {
       const { adapter } = mode.create()
