@@ -108,7 +108,7 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
 ## Phase 8 · Compare seven tools
 
 - [x] 8.1.1 [Review the adapter architecture](docs/tool-integrations.md#adding-a-third-tool).
-- [ ] 8.1.2 Map B01–B25 to required capabilities and evidence.
+- [x] 8.1.2 Map [B01–B25 to required capabilities and evidence](docs/tool-integrations.md#benchmark-capabilities).
 - [ ] 8.1.3 Centralise tool registration, versions and query modes.
 - [ ] 8.1.4 Run selected tools across the suite.
 - [ ] 8.1.5 Generate reports for any selection of tools.

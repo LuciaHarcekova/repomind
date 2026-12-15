@@ -81,3 +81,15 @@ Keep the [adapter lifecycle](../src/adapters/benchmark-adapter.ts), isolated wor
 Treat Codebase Memory Imports and Calls as two modes of one tool. Preserve separate scores. Calls and impact remain indirect evidence for direct imports.
 
 **Readiness check** · Run one tool, both existing tools and a third test adapter in different orders. Verify stable scores, correct version labels and explicit skips for unsupported operations. Reject missing or duplicate results for scheduled probes.
+
+## Benchmark capabilities
+
+The [matrix](../src/benchmark-capabilities.ts) maps each probe to required operations. `benchmarkSupport(id, profile, runtime)` returns support, evidence, missing operations and reasons. Runtime discovery can rule out a declared importer query.
+
+| Status | Meaning |
+| --- | --- |
+| Supported | The adapter can attempt the probe with direct evidence. |
+| Partial | The probe uses indirect evidence, such as calls for imports or file paths for affected apps. |
+| Unsupported | The selected mode lacks a required operation. |
+
+A mismatch or timeout remains a measured result. Both primary modes can attempt B01–B25. Memory Calls covers B14–B19 as a diagnostic mode. B25 checks symbol visibility only.
