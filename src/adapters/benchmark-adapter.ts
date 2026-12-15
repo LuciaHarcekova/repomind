@@ -2,6 +2,8 @@ import { measure } from '../clients/process.ts'
 import type { BenchmarkTask, Capabilities } from '../types/capabilities.ts'
 import type { IndexResult, ObservedResult, QueryResult } from '../types/benchmark-result.ts'
 
+export class StaleIndexError extends Error {}
+
 export interface Workspace {
   readonly root: string
   readonly cacheDir: string

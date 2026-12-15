@@ -16,7 +16,8 @@
     "benchmark:tools": "node src/benchmark-tools.ts",
     "benchmark:report": "node src/reporter.ts",
     "ground-truth": "node src/ground-truth.ts",
-    "check:links": "node --test tests/integration/workspace-links.test.ts"
+    "check:links": "node --test tests/integration/workspace-links.test.ts",
+    "benchmark:freshness": "node src/freshness.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

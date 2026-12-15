@@ -3,7 +3,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { runCli } from '../clients/cli-client.ts'
 import { connectMcp } from '../clients/mcp-client.ts'
 import { workspacePackages } from './workspace-packages.ts'
-import type { BenchmarkAdapter } from './benchmark-adapter.ts'
+import { StaleIndexError, type BenchmarkAdapter } from './benchmark-adapter.ts'
 
 const version = '2.1.3'
 const reason = 'One-hop impact includes calls and may miss imports without calls.'
@@ -24,6 +24,7 @@ export function codebaseIndex(): BenchmarkAdapter {
       throw new Error('Invalid Codebase Index response for ' + name)
     const text = result.content[0].text
     const data = JSON.parse(text)
+    if (data.index?.stale === true) throw new StaleIndexError('Codebase Index reported stale data')
     if (data.error || data.tool !== name || !data.index?.exists || data.index.stale !== false)
       throw new Error('Missing, stale or invalid index for ' + name)
     return { data, responseBytes: Buffer.byteLength(text) }
