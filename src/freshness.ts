@@ -10,13 +10,13 @@ import { groundTruth } from './ground-truth.ts'
 import { evaluatePackages } from './evaluator.ts'
 import type { ObservedResult } from './types/benchmark-result.ts'
 
-const task = { kind: 'direct-importers', packageName: '@fixture/shared' } as const
+export const task = { kind: 'direct-importers', packageName: '@fixture/shared' } as const
 const source = 'packages/database/index.ts'
 const removed = "export function readLabel(): string { return 'Desktop' }\n"
-const settings = { intervalMs: 250, timeoutMs: 10_000, targetMs: 5_000 }
+export const settings = { intervalMs: 250, timeoutMs: 10_000, targetMs: 5_000 }
 type Query = () => Promise<{ result: ObservedResult }>
 
-async function observe(query: Query, expected: string[]) {
+export async function observe(query: Query, expected: string[]) {
   try {
     const { result } = await query()
     if (result.status === 'unsupported') return result
@@ -43,14 +43,14 @@ export async function poll(query: Query, expected: string[], options = settings)
       first = elapsedMs
     } else first = null
     next = Math.max(next + options.intervalMs, performance.now())
-    await sleep(Math.min(next - performance.now(), options.timeoutMs - elapsedMs))
+    await sleep(Math.max(0, Math.min(next - performance.now(), options.timeoutMs - elapsedMs)))
   }
   const status = samples.at(-1)?.status === 'unsupported' ? 'unsupported'
     : samples.every(s => s.status === 'error') ? 'error' : 'timeout'
   return { status, recoveryMs: null, samples }
 }
 
-function reference(root: string) {
+export function reference(root: string) {
   const graph = groundTruth(root)
   if (graph.unresolved.length) throw new Error('Unresolved reference graph')
   return graph.reverse[task.packageName]
@@ -64,7 +64,7 @@ function prepare(root: string) {
 
 type Answer = Awaited<ReturnType<typeof observe>>
 
-function matches(a: Answer | undefined, b: Answer) {
+export function matches(a: Answer | undefined, b: Answer) {
   if (!a || !('packages' in a) || !('packages' in b)) return null
   return evaluatePackages(a.packages, b.packages).exact
 }

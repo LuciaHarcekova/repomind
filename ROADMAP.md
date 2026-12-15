@@ -75,7 +75,7 @@ Rebuild the latest report with `npm run benchmark:report` or select a run with `
 
 - [x] 6.1 Document [coverage and the first freshness experiment](docs/common-benchmarks.md).
 - [x] 6.2 [Test automatic updates after removing and restoring an import](docs/common-benchmarks.md#b14-results) (B14).
-- [ ] 6.3 Test renames, deletions, branch switches and uncommitted changes (B15–B17).
+- [x] 6.3 Verify [Git workspace changes](docs/common-benchmarks.md) (B15–B17).
 - [ ] 6.4 Verify persistence and offline operation (B18–B19).
 - [ ] 6.5 Measure index storage, memory and CPU alongside startup time (B01–B04).
 - [ ] 6.6 Expand dependency, impact and context retrieval tests (B05–B13).
