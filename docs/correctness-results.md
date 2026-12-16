@@ -29,3 +29,16 @@ node scripts/verify-correctness.mjs <first.json> <second.json>
 ```
 
 The verifier checks the seven hand-reviewed answers, recomputes scores, and compares fixture hashes, tool versions, and returned package sets. Timing differences are expected.
+
+## TokenSave 7.19.1
+
+On 16 December 2026, `npm run benchmark:tools -- --tools tokensave` returned **6/21 exact candidate sets**. All six expected no consumers. The adapter uses one-hop change impact as indirect evidence. Three repetitions per scenario agreed.
+
+| Scenario | Expected consumers | Returned |
+| --- | --- | --- |
+| E01 | desktop | None |
+| E02, E04, E05 | components, database | None |
+| E03 | components, database | database |
+| E11, E12 | None | None |
+
+**Rename preview** · `npm run check:tokensave` targeted the shared `normalize` by symbol ID. The preview included **1/3 intended edits**. It renamed the definition in the diff, classified the import as text only and marked the call ambiguous. The unrelated definition and call were excluded from the diff. TokenSave reported it would refuse to apply the rename. All TypeScript files remained unchanged.

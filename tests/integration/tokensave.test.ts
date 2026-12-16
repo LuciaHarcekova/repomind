@@ -1,13 +1,23 @@
 import { tokenSave } from '../../src/adapters/tokensave.ts'
 import { withAdapter } from '../../src/adapters/benchmark-adapter.ts'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { globSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { withScenario } from '../../benchmarks/correctness/scenarios.ts'
 import { runCli } from '../../src/clients/cli-client.ts'
-import { withMcp } from '../../src/clients/mcp-client.ts'
+import { withMcp, type connectMcp } from '../../src/clients/mcp-client.ts'
 import { tokenSaveTool } from '../../src/tool-config.ts'
+
+function jsonQuery(session: Awaited<ReturnType<typeof connectMcp>>) {
+  return async function query(name: string, args: Record<string, unknown> = {}) {
+    const { result } = await session.callTool('tokensave_' + name, args)
+    assert.ok(!result.isError && Array.isArray(result.content), name)
+    const block = result.content[0]
+    assert.equal(block?.type, 'text')
+    return JSON.parse(block.text)
+  }
+}
 
 test('TokenSave discovers extended MCP tools and returns structured fixture data', async t => {
   await withScenario('E04', async ({ root, cacheDir }) => {
@@ -33,14 +43,7 @@ test('TokenSave discovers extended MCP tools and returns structured fixture data
         for (const field of fields) assert.ok(tool.inputSchema.properties?.[field], name + '.' + field)
       }
 
-      async function query(name: string, args: Record<string, unknown> = {}) {
-        const { result } = await session.callTool('tokensave_' + name, args)
-        assert.ok(!result.isError && Array.isArray(result.content), name)
-        const block = result.content[0]
-        assert.equal(block?.type, 'text')
-        return JSON.parse(block.text)
-      }
-
+      const query = jsonQuery(session)
       const status = await query('status')
       assert.equal(status.project_root, root)
       assert.equal(status.last_full_index_version, tokenSaveTool.version)
@@ -86,6 +89,50 @@ test('TokenSave adapter preserves impact evidence across restarts', async () => 
       }
       const missing = await session.query({ ...task, packageName: '@fixture/unknown' })
       assert.equal(missing.result.status, 'unsupported')
+    })
+  })
+})
+
+test('rename preview distinguishes two normalize definitions and preserves source files', async t => {
+  await withScenario('E04', async ({ root, cacheDir }) => {
+    const shared = 'packages/shared/index.ts'
+    const consumer = 'packages/database/index.ts'
+    const unrelated = 'packages/components/index.ts'
+    writeFileSync(join(root, consumer), [
+      "import { normalize } from '../shared/index.ts'",
+      "export function readLabel(){return normalize('Hi')}",
+    ].join('\n'))
+    writeFileSync(join(root, unrelated), [
+      'export function normalize(label: string) {return label.toUpperCase()}',
+      'export function heading(label: string){return normalize(label)}',
+    ].join('\n'))
+    const sources = () => globSync('**/*.ts', { cwd: root }).sort()
+      .map(file => [file, readFileSync(join(root, file), 'utf8')])
+    const before = sources()
+    const config = { command: tokenSaveTool.command, cwd: root, env: { HOME: cacheDir, TOKENSAVE_TELEMETRY: 'off' } }
+    await runCli({ ...config, args: ['init', '--no-git-hook', '.'] })
+    await withMcp({ ...config, args: ['serve'] }, async session => {
+      const query = jsonQuery(session)
+      await session.callTool('tokensave_more', { area: 'all' })
+      const hits = await query('search', { query: 'normalize', ids: true, format: 'json' })
+      assert.ok(Array.isArray(hits))
+      const definitions = hits.filter(h => h.kind === 'function' && h.name === 'normalize')
+      assert.deepEqual(definitions.map(h => h.file).sort(), [unrelated, shared])
+      const id = definitions.find(h => h.file === shared)?.id
+      assert.ok(typeof id === 'string' && id.length)
+      const preview = await query('rename', { node_id: id, new_name: 'trimLabel', dry_run: true })
+      assert.deepEqual(sources(), before)
+      assert.equal(preview.dry_run, true)
+      assert.equal(preview.symbol.id, id)
+      assert.ok(Array.isArray(preview.diff))
+      const patch: string = preview.diff.join('\n')
+      assert.ok(patch.includes('+++ b/' + shared))
+      assert.ok(patch.includes('+export function trimLabel('))
+      assert.ok(!patch.includes(unrelated))
+      const edits = patch.split('\n').filter(line => line.startsWith('+') && !line.startsWith('+++'))
+      const correct = ['function trimLabel(', 'import { trimLabel }', "return trimLabel('Hi')"]
+        .filter(site => edits.some(line => line.includes(site)))
+      t.diagnostic(correct.length + '/3 expected edits in preview. ' + preview.apply)
     })
   })
 })
