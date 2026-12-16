@@ -140,3 +140,7 @@ Run `npm run setup:codegraph-mcp`. The [StarQuant fork](https://github.com/StarQ
 ## CodeScale MCP
 
 Run `npm run setup:codescale` on Apple Silicon with macOS command line tools. The installer verifies the local Go toolchain archive and builds [revision be019f25f081](https://github.com/syphon1c/code-scale-mcp/commit/be019f25f081fd7a44ede302cd274e4bc89689ed). Check the embedded Go module revision because the CLI reports `dev`.
+
+## CodeGraph
+
+Run `npm run setup:codegraph` on macOS with Apple Silicon. The installer verifies the [native server](https://github.com/codegraph-ai/CodeGraph/releases/tag/v0.21.0) under `.benchmark/codegraph/`. This is separate from the CodeGraph MCP npm package.
