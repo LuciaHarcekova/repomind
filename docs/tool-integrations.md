@@ -99,3 +99,22 @@ A mismatch or timeout remains a measured result. Both primary modes can attempt 
 [Tool configuration](../src/tool-config.ts) defines IDs, version pins and storage paths. Setup scripts and adapters read the same pins.
 
 The [registry](../src/tool-registry.ts) pairs each query mode with a capability profile, label and fresh adapter factory. Resource, retrieval and boundary probes use primary modes. Correctness, freshness, workspace changes and offline checks also run Memory Calls.
+
+## TokenSave
+
+**Documentation review only.** Candidate [v7.19.1](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.19.1) uses the [MIT license](https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.1/LICENSE). For Apple Silicon, verify `tokensave-v7.19.1-aarch64-macos.tar.gz` against the [published SHA-256](https://api.github.com/repos/tokensave-dev/tokensave-cli/releases/tags/v7.19.1) before extraction.
+
+Use a disposable home and checkout. Run `tokensave init`, then `tokensave serve`. Skip agent configuration. The [release guide](https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.1/README.md) lists only core operations by default. Call `tokensave_more` with `area=all`, then repeat `tools/list` before classifying support.
+
+| Probes | What to verify |
+| --- | --- |
+| B01–B04 | Measure startup through MCP readiness and locate index files and worker processes. |
+| B05, B11–B13 | Find a symbol with `tokensave_search`, retrieve its source with `tokensave_node` and repeat the lookup. |
+| B06–B08, B21–B24 | Check whether `tokensave_imports` returns resolved file edges in both directions. |
+| B09–B10 | Separate changed files from affected consumers in `tokensave_diff_context`. |
+| B14–B19 | Test automatic updates before manual `tokensave sync`. Verify restart persistence and offline queries. |
+| B20, B25 | Test cross-repository edges separately from multi-root search. Check ignored symbol visibility. |
+
+Set `TOKENSAVE_TELEMETRY=off` to disable the shared counter. Version checks are separate. Block network access during B19.
+
+**Rename test** · Preview a rename with two unrelated symbols sharing a name. Check proposed edits against the expected binding without applying them.
