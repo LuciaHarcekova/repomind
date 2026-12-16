@@ -41,7 +41,7 @@ for (const mode of ['reuse', 'rebuild', 'stale'] as const) {
     assert.equal(result.sameTimestamp, mode !== 'rebuild')
     assert.deepEqual(result.before, ['@fixture/components', '@fixture/database'])
     assert.deepEqual(result.after, ['@fixture/components'])
-    assert.ok('exact' in result.reopened && result.reopened.exact)
+    assert.ok(result.reopened && 'exact' in result.reopened && result.reopened.exact)
     assert.ok('exact' in result.updated)
     assert.equal(result.updated.exact, mode !== 'stale')
     assert.ok(cleaned())

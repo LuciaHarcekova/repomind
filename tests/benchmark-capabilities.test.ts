@@ -39,3 +39,10 @@ test('missing prerequisites override partial evidence and preserve runtime reaso
   assert.equal(unavailable.status, 'unsupported')
   assert.deepEqual(unavailable.reasons, ['Missing query_graph schema'])
 })
+
+test('CLI snapshots support explicit offline rescans without persistent or live indexing', () => {
+  const snapshot = profiles['dependency-cruiser']
+  for (const id of ['B02', 'B14', 'B15', 'B16', 'B17', 'B18'] as const)
+    assert.equal(benchmarkSupport(id, snapshot).status, 'unsupported')
+  assert.equal(benchmarkSupport('B19', snapshot).status, 'supported')
+})

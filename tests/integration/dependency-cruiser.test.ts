@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import { withScenario } from '../../benchmarks/correctness/scenarios.ts'
-import type { Workspace } from '../../src/adapters/benchmark-adapter.ts'
+import { withAdapter, type Workspace } from '../../src/adapters/benchmark-adapter.ts'
 import { runJsonCli } from '../../src/clients/cli-client.ts'
 
-const command = resolve('.benchmark/dependency-cruiser/node_modules/.bin/depcruise')
+import { dependencyCruiser } from '../../src/adapters/dependency-cruiser.ts'
+import { cruiserTool } from '../../src/tool-config.ts'
+
+const { command } = cruiserTool
 const rule = 'desktop-database'
 const desktop = 'apps/desktop/index.ts'
 const database = 'packages/database/index.ts'
@@ -68,5 +71,23 @@ test('unlinked workspaces distinguish unresolved package names from resolved rel
       const names = expected.filter(([from]) => !relative(from)).map(([from, to]) => [from, '@fixture/' + to.split('/')[1]])
       assert.deepEqual(unresolved.sort(), names.sort())
     })
+  }
+})
+
+test('adapter separates unresolved imports from resolved consumers', async () => {
+  for (const id of ['E03', 'E04', 'E05'] as const) {
+    await withScenario(id, workspace => withAdapter(dependencyCruiser(), workspace, async session => {
+      const { result } = await session.query({ kind: 'direct-importers', packageName: '@fixture/shared' })
+      assert.ok(result.status !== 'unsupported')
+      assert.equal(result.evidence, 'imports')
+      if (id === 'E05') {
+        assert.equal(result.status, 'ok')
+        assert.deepEqual(result.packages, ['@fixture/components', '@fixture/database'])
+      } else {
+        assert.equal(result.status, 'partial')
+        assert.match(result.reason, /packages\/components\/index.ts → @fixture\/shared/)
+        assert.deepEqual(result.packages, id === 'E03' ? ['@fixture/database'] : [])
+      }
+    }))
   }
 })

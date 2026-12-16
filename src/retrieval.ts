@@ -43,7 +43,8 @@ function text(value: unknown) {
   return value
 }
 
-export async function lookup(tool: Tool, name: string) {
+type SearchTool = Exclude<Tool, { snapshot: true }>
+export async function lookup(tool: SearchTool, name: string) {
   if (tool.kind === 'impact') {
     if ('lookup' in tool.adapter) return tool.adapter.lookup(name)
     const { data, responseBytes } = await tool.adapter.retrieve('find_symbol', { name, exact: true })
@@ -55,7 +56,7 @@ export async function lookup(tool: Tool, name: string) {
     qualified: groups.length === 1 ? text(groups[0].qn_prefix) + '.' + name : undefined }
 }
 
-async function snippet(tool: Tool, name: string, root: string, qualified?: string) {
+async function snippet(tool: SearchTool, name: string, root: string, qualified?: string) {
   if (tool.kind === 'impact') {
     if ('body' in tool.adapter) {
       if (!qualified) throw new Error('No unique symbol for TokenSave body')
@@ -86,6 +87,7 @@ export async function dependencies(tool: Tool, depth: number, reverse: boolean, 
     const { data, responseBytes } = await tool.adapter.retrieve('impact_of', { target, depth, direction: reverse ? 'up' : 'down' })
     return { files: rows(data.nodes).filter(n => n.distance === depth).map(n => text(n.path)), responseBytes }
   }
+  if ('snapshot' in tool) return tool.adapter.paths(target, depth, reverse)
   const pattern = depth === 2 ? '(a)-[:IMPORTS]->(m)-[:IMPORTS]->(b)' : '(a)-[:IMPORTS]->(b)'
   const query = `MATCH ${pattern} WHERE ${reverse ? 'b' : 'a'}.file_path = '${target}' RETURN ${reverse ? 'a' : 'b'}.file_path`
   const { data, responseBytes } = await tool.adapter.retrieve('query_graph', { query })
@@ -93,7 +95,7 @@ export async function dependencies(tool: Tool, depth: number, reverse: boolean, 
   return { files: rows(data.rows).map(row => text(row[0])), responseBytes }
 }
 
-async function diff(tool: Tool, root: string) {
+async function diff(tool: SearchTool, root: string) {
   if ('provider' in tool) {
     const file = execFileSync('git', ['diff', '--name-only', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     if (file !== database) throw new Error('Unexpected TokenSave diff')
@@ -119,23 +121,25 @@ export async function retrieval(tool: Tool) {
     const entry = (pkg: string) => 'packages/' + pkg.split('/')[1] + '/index.ts'
     return withAdapter(tool.adapter, workspace, async session => {
       const results = []
-      const find = () => lookup(tool, 'normalize')
-      const first = await measure(find)
-      results.push({ test: 'B05', durationMs: first.durationMs, responseBytes: first.result.responseBytes,
-        score: evaluatePackages([shared], first.result.files) })
-      const repeats = []
-      for (let i = 0; i < 3; i++) {
-        const { durationMs, result } = await measure(find)
-        repeats.push({ durationMs, responseBytes: result.responseBytes, score: evaluatePackages([shared], result.files) })
+      if (!('snapshot' in tool)) {
+        const find = () => lookup(tool, 'normalize')
+        const first = await measure(find)
+        results.push({ test: 'B05', durationMs: first.durationMs, responseBytes: first.result.responseBytes,
+          score: evaluatePackages([shared], first.result.files) })
+        const repeats = []
+        for (let i = 0; i < 3; i++) {
+          const { durationMs, result } = await measure(find)
+          repeats.push({ durationMs, responseBytes: result.responseBytes, score: evaluatePackages([shared], result.files) })
+        }
+        const medianMs = repeats.map(r => r.durationMs).sort((a,b) => a-b)[1]
+        results.push({ test: 'B12', repeats, medianMs, changeMs: medianMs - first.durationMs })
+        const related = await measure(() => lookup(tool, 'heading'))
+        results.push({ test: 'B13', durationMs: related.durationMs, responseBytes: related.result.responseBytes,
+          score: evaluatePackages(['packages/components/index.ts'], related.result.files) })
+        const context = await measure(() => snippet(tool, 'normalize', root, first.result.qualified))
+        results.push({ test: 'B11', durationMs: context.durationMs, responseBytes: context.result.responseBytes,
+          ...scoreSource(context.result.snippets, source(root, shared)) })
       }
-      const medianMs = repeats.map(r => r.durationMs).sort((a,b) => a-b)[1]
-      results.push({ test: 'B12', repeats, medianMs, changeMs: medianMs - first.durationMs })
-      const related = await measure(() => lookup(tool, 'heading'))
-      results.push({ test: 'B13', durationMs: related.durationMs, responseBytes: related.result.responseBytes,
-        score: evaluatePackages(['packages/components/index.ts'], related.result.files) })
-      const context = await measure(() => snippet(tool, 'normalize', root, first.result.qualified))
-      results.push({ test: 'B11', durationMs: context.durationMs, responseBytes: context.result.responseBytes,
-        ...scoreSource(context.result.snippets, source(root, shared)) })
       for (const [test, depth, reverse, expected] of [
         ['B06', 1, false, direct], ['B07', 2, false, indirect], ['B08', 1, true, graph.reverse['@fixture/shared']],
       ] as const) {
@@ -143,7 +147,7 @@ export async function retrieval(tool: Tool) {
         const { durationMs, result } = await measure(() => dependencies(tool, depth, reverse))
         // Compare separate one-hop requests without replacing the native two-hop score.
         let separateHops
-        if (test === 'B07' && tool.kind === 'imports') {
+        if (test === 'B07' && tool.kind === 'imports' && !('snapshot' in tool)) {
           const firstHop = await dependencies(tool, 1, false)
           const paths = []
           for (const file of new Set(firstHop.files)) {
@@ -154,12 +158,14 @@ export async function retrieval(tool: Tool) {
         results.push({ test, evidence: tool.kind, durationMs, responseBytes: result.responseBytes,
           score: evaluatePackages(expected.map(entry), result.files), separateHops })
       }
-      const { result, durationMs } = await measure(() => diff(tool, root))
-      const apps = graph.reverse['@fixture/database'].map(pkg => pkg.split('/')[1])
-      results.push({ test: 'B09', durationMs, responseBytes: result.responseBytes,
-        score: evaluatePackages(apps.map(app => 'apps/' + app + '/index.ts'), result.files) })
-      results.push({ test: 'B10', derivedFrom: 'B09', score: evaluatePackages(apps,
-        result.files.filter(f => f.startsWith('apps/')).map(f => f.split('/')[1])) })
+      if (!('snapshot' in tool)) {
+        const { result, durationMs } = await measure(() => diff(tool, root))
+        const apps = graph.reverse['@fixture/database'].map(pkg => pkg.split('/')[1])
+        results.push({ test: 'B09', durationMs, responseBytes: result.responseBytes,
+          score: evaluatePackages(apps.map(app => 'apps/' + app + '/index.ts'), result.files) })
+        results.push({ test: 'B10', derivedFrom: 'B09', score: evaluatePackages(apps,
+          result.files.filter(f => f.startsWith('apps/')).map(f => f.split('/')[1])) })
+      }
       return { id: session.id, version: session.version, results: results.sort((a, b) => a.test.localeCompare(b.test)) }
     })
   })

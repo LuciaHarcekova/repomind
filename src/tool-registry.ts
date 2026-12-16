@@ -1,10 +1,11 @@
+import { dependencyCruiser } from './adapters/dependency-cruiser.ts'
 import { join } from 'node:path'
 import { tokenSave } from './adapters/tokensave.ts'
 import type { Workspace } from './adapters/benchmark-adapter.ts'
 import { codebaseIndex } from './adapters/codebase-index.ts'
 import { codebaseMemory } from './adapters/codebase-memory.ts'
 import { profiles } from './benchmark-capabilities.ts'
-import { callsId, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
+import { callsId, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 
 export const primaryModes = [
   {
@@ -27,6 +28,12 @@ export const primaryModes = [
     create: () => ({ profile: profiles[tokenSaveTool.id], kind: 'impact', provider: 'tokensave', adapter: tokenSave() } as const),
     storage: ({ root }: Workspace) => join(root, '.tokensave'),
     daemon: undefined,
+  },
+  {
+    id: cruiserTool.id, tool: cruiserTool, label: cruiserTool.name + ' · CLI snapshot',
+    profile: profiles[cruiserTool.id],
+    create: () => ({ profile: profiles[cruiserTool.id], kind: 'imports', snapshot: true, adapter: dependencyCruiser() } as const),
+    storage: undefined, daemon: undefined,
   },
 ] as const
 

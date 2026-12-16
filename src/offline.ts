@@ -3,7 +3,7 @@ import { connect } from 'node:net'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { withScenario } from '../benchmarks/correctness/scenarios.ts'
-import { withAdapter, type PersistentAdapter } from './adapters/benchmark-adapter.ts'
+import { withAdapter, type PersistentAdapter, type BenchmarkAdapter } from './adapters/benchmark-adapter.ts'
 import { selectTools } from './tool-selection.ts'
 import { measure } from './clients/process.ts'
 import { observe, reference, task } from './freshness.ts'
@@ -23,7 +23,7 @@ async function verifyBlock(host: string) {
   })
 }
 
-export async function checkPersistence(adapter: PersistentAdapter, delayMs = 1100) {
+export async function checkPersistence(adapter: PersistentAdapter | (BenchmarkAdapter & Pick<PersistentAdapter, 'refresh'>), delayMs = 1100) {
   return withScenario('E04', async workspace => {
     // Match the relative imports used in B15–B17.
     for (const pkg of ['components', 'database']) {
@@ -34,16 +34,20 @@ export async function checkPersistence(adapter: PersistentAdapter, delayMs = 110
     return withAdapter(adapter, workspace, async session => {
       const query = () => session.query(task)
       const initial = await observe(query, before)
-      const built = await adapter.indexedAt()
-      // Keep second-resolution timestamps distinguishable across a restart.
-      await sleep(delayMs)
-      const restart = await measure(async () => {
-        await adapter.restart()
-        await adapter.capabilities()
-        return adapter.indexedAt()
-      })
-      const reopened = await observe(query, before)
-      const sameTimestamp = built === restart.result
+      const persistence = async (adapter: PersistentAdapter) => {
+        const built = await adapter.indexedAt()
+        // Keep second-resolution timestamps distinguishable across a restart.
+        await sleep(delayMs)
+        const restart = await measure(async () => {
+          await adapter.restart()
+          await adapter.capabilities()
+          return adapter.indexedAt()
+        })
+        const reopened = await observe(query, before)
+        const sameTimestamp = built === restart.result
+        return { built, restartMs: restart.durationMs, reopenedAt: restart.result, sameTimestamp, reopened }
+      }
+      const restart = 'restart' in adapter ? await persistence(adapter) : undefined
       const file = join(workspace.root, 'packages/database/index.ts')
       writeFileSync(file, "export function readLabel(): string { return 'Desktop' }\n")
       const after = reference(workspace.root)
@@ -51,8 +55,7 @@ export async function checkPersistence(adapter: PersistentAdapter, delayMs = 110
       const updated = await observe(query, after)
       return {
         id: session.id, version: session.version, readyMs: session.readyMs,
-        before, initial, built, restartMs: restart.durationMs, reopenedAt: restart.result,
-        sameTimestamp, reopened, after, refreshMs: refresh.durationMs, updated,
+        before, initial, ...restart, after, refreshMs: refresh.durationMs, updated,
       }
     })
   })
@@ -68,9 +71,10 @@ if (import.meta.main) {
     try {
       const run = await checkPersistence(adapter)
       runs.push(run)
-      console.log(run.id, 'same timestamp', run.sameTimestamp, 'restart ms', run.restartMs.toFixed(1),
+      console.log(run.id, 'same timestamp', run.sameTimestamp, 'restart ms', run.restartMs?.toFixed(1) ?? 'unsupported',
         'refresh ms', run.refreshMs.toFixed(1))
       for (const answer of [run.initial, run.reopened, run.updated]) {
+        if (!answer) continue
         console.log(answer.status, 'exact' in answer ? answer.exact : answer.reason)
         if (answer.status === 'error') process.exitCode = 1
       }

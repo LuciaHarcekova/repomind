@@ -1,4 +1,4 @@
-import { callsId, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
+import { callsId, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 import type { Capabilities, Evidence } from './types/capabilities.ts'
 
 // Requirements describe how to attempt a probe. Correctness is scored after execution.
@@ -41,7 +41,7 @@ const persistence = { restart: 'reconnect', timestamp: 'index-time', refresh: 'm
 
 type Observations = typeof shared & typeof persistence
 type Observation = Observations[keyof Observations]
-export type Profile = Partial<Observations & Readonly<Record<GraphOperation, Evidence>>>
+export type Profile = Partial<{ snapshot: boolean } & Observations & Readonly<Record<GraphOperation, Evidence>>>
 
 // Calls are a diagnostic query mode. Resource measurements belong to the primary mode.
 export const profiles = {
@@ -54,6 +54,10 @@ export const profiles = {
     dependencies: 'imports', transitive: 'imports', reverse: 'imports',
   },
   [tokenSaveTool.id]: { ...shared, ...persistence, 'direct-importers': 'impact', reverse: 'impact' },
+  [cruiserTool.id]: {
+    startup: 'duration', memory: 'bytes', cpu: 'cpu-time', 'direct-importers': 'imports',
+    dependencies: 'imports', reverse: 'imports', transitive: 'imports', refresh: 'manual-refresh', snapshot: true,
+  },
   [callsId]: { ...persistence, 'direct-importers': 'calls' },
 } as const satisfies Record<string, Profile>
 
@@ -61,6 +65,8 @@ export function benchmarkSupport(id: BenchmarkId, profile: Profile, runtime?: Ca
   const missing: Operation[] = []
   const evidence: (Evidence | Observation)[] = []
   const reasons = new Set<string>()
+  if (profile.snapshot && ['B14', 'B15', 'B16', 'B17'].includes(id))
+    return { status: 'unsupported', evidence, missing, reasons: ['Static snapshot requires an explicit rescan'] } as const
   for (const operation of requirements[id]) {
     const support = operation === 'direct-importers' ? runtime?.['direct-importers'] : undefined
     if (support?.status === 'unsupported') {

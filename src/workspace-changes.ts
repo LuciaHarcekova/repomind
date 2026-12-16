@@ -72,7 +72,8 @@ if (import.meta.main) {
   const runs = []
   const { modes } = selectTools()
   for (const change of changes) {
-    for (const { id, create } of modes) {
+    for (const { id, create, profile } of modes) {
+      if ('snapshot' in profile) continue
       const factory = () => create().adapter
       try {
         const run = await checkChange(factory, change)

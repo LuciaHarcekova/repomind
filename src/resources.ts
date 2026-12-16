@@ -81,7 +81,7 @@ export function storage(root: string) {
 async function run(mode: PrimaryMode) {
   return withScenario('E04', async workspace => {
     const { adapter } = mode.create()
-    const cache = mode.storage(workspace)
+    const cache = mode.storage?.(workspace)
     const existing = new Set((await snapshot()).map(row => row.pid))
     const monitor = sampler(process.pid, existing, mode.daemon)
     let active = true
@@ -105,7 +105,7 @@ async function run(mode: PrimaryMode) {
       await adapter.dispose()
     }
     if (failure) throw failure
-    return { tool: mode.id, version, readyMs, ...monitor.result(), ...storage(cache) }
+    return { tool: mode.id, version, readyMs, ...monitor.result(), ...(cache ? storage(cache) : { indexBytes: undefined, cacheBytes: undefined }) }
   })
 }
 
@@ -126,7 +126,7 @@ if (import.meta.main) {
   const medians = [...new Set(runs.map(r => r.tool))].map(tool => {
     const group = runs.filter(r => r.tool === tool)
     const median = (key: 'readyMs' | 'cpuMs' | 'peakRssBytes' | 'indexBytes' | 'cacheBytes') =>
-      group.map(r => r[key]).sort((a, b) => a - b)[1]
+      group.map(r => r[key]).filter(n => n !== undefined).sort((a, b) => a - b)[1]
     return { tool, readyMs: median('readyMs'), cpuMs: median('cpuMs'),
       peakRssBytes: median('peakRssBytes'), indexBytes: median('indexBytes'), cacheBytes: median('cacheBytes') }
   })

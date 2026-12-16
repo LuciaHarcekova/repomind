@@ -149,6 +149,10 @@ Run `npm run check:dependency-cruiser` to verify version 18.9.1 on disposable Ty
 
 A test rule flagged the desktop import of database in E05. Removing that import cleared the warning and preserved the other four edges. A clean rule report alone cannot establish that all imports resolved.
 
+Run `npm run benchmark:common -- --tools dependency-cruiser`. Each scan builds an in-memory graph from CLI JSON. Startup includes the scan. Lookup timings and response sizes cover local traversal and serialized paths. Offline refresh runs a new scan. Persistent storage, restart and automatic freshness checks are unsupported in this mode.
+
+The adapter keeps unresolved specifiers separate from file edges. A named import of the target that fails resolution makes the consumer answer partial. The reason includes the source path and specifier.
+
 ## CodeGraph MCP
 
 Run `npm run setup:codegraph-mcp`. The [StarQuant fork](https://github.com/StarQuant/codegraph-mcp) directs npm users to `@colbymchenry/codegraph`. We use the upstream package at the fork's declared version, 1.4.1. The installer skips agent configuration.

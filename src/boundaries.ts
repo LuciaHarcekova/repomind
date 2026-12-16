@@ -58,17 +58,19 @@ export async function boundaries(create: () => Tool) {
         results.push({ test, probe, error: String(error) })
       }
     }
-    await withAdapter(other.adapter, neighbor, async () => {
+    if (!('snapshot' in other)) await withAdapter(other.adapter, neighbor, async () => {
       await check('B20', 'neighbor control', [dir + 'public.ts'], () => lookup(other, 'neighborMarker'))
     })
     return withAdapter(tool.adapter, workspace, async ({ id, version }) => {
-      await check('B20', 'local control', [dir + 'public.ts'], () => lookup(tool, 'localMarker'))
-      await check('B20', 'foreign definition', [], () => lookup(tool, 'neighborMarker'))
+      if (!('snapshot' in tool)) {
+        await check('B20', 'local control', [dir + 'public.ts'], () => lookup(tool, 'localMarker'))
+        await check('B20', 'foreign definition', [], () => lookup(tool, 'neighborMarker'))
+      }
       for (const [test, file, expected] of cases) {
         if (benchmarkSupport(test, tool.profile).status === 'unsupported') continue
         await check(test, file, expected, () => dependencies(tool, 1, false, dir + file))
       }
-      await check('B25', 'ignored definition', [], () => lookup(tool, 'excludedMarker'))
+      if (!('snapshot' in tool)) await check('B25', 'ignored definition', [], () => lookup(tool, 'excludedMarker'))
       return { id, version, evidence: tool.kind, results }
     })
   })

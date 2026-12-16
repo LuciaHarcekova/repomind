@@ -11,10 +11,13 @@ export const memoryTool = { id: 'codebase-memory', name: 'Codebase Memory', vers
 export const tokenSaveTool = { id: 'tokensave', name: 'TokenSave', version: '7.19.1',
   command: resolve('.benchmark/tokensave/tokensave'),
 } as const
+export const cruiserTool = { id: 'dependency-cruiser', name: 'Dependency Cruiser', version: '18.9.1',
+  command: resolve('.benchmark/dependency-cruiser/node_modules/.bin/depcruise'),
+} as const
 export const callsId = 'codebase-memory-calls'
 
 if (import.meta.main) {
-  const tool = [indexTool, memoryTool, tokenSaveTool].find(entry => entry.id === process.argv[2])
+  const tool = [indexTool, memoryTool, tokenSaveTool, cruiserTool].find(entry => entry.id === process.argv[2])
   if (!tool) throw new Error('Unknown tool ID')
   console.log(tool.version)
 }
