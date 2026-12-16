@@ -28,7 +28,8 @@
     "repo:cache": "node src/repository-manager.ts --cache",
     "setup:tokensave": "sh scripts/setup-tokensave.sh",
     "check:tokensave": "node --test tests/integration/tokensave.test.ts",
-    "setup:dependency-cruiser": "sh scripts/setup-dependency-cruiser.sh"
+    "setup:dependency-cruiser": "sh scripts/setup-dependency-cruiser.sh",
+    "setup:codegraph-mcp": "sh scripts/setup-codegraph-mcp.sh"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

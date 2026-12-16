@@ -132,3 +132,7 @@ Set `TOKENSAVE_TELEMETRY=off` to disable the shared counter. Version checks are 
 ## Dependency Cruiser
 
 Run `npm run setup:dependency-cruiser` with Node 24. The local CLI is `.benchmark/dependency-cruiser/node_modules/.bin/depcruise`.
+
+## CodeGraph MCP
+
+Run `npm run setup:codegraph-mcp`. The [StarQuant fork](https://github.com/StarQuant/codegraph-mcp) directs npm users to `@colbymchenry/codegraph`. We use the upstream package at the fork's declared version, 1.4.1. The installer skips agent configuration.
