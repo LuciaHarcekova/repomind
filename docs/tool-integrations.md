@@ -128,3 +128,7 @@ Run `npm run check:tokensave` after setup. The check starts `tokensave serve` in
 Set `TOKENSAVE_TELEMETRY=off` to disable the shared counter. Version checks are separate. Block network access during B19.
 
 **Rename test** · Preview a rename with two unrelated symbols sharing a name. Check proposed edits against the expected binding without applying them.
+
+## Dependency Cruiser
+
+Run `npm run setup:dependency-cruiser` with Node 24. The local CLI is `.benchmark/dependency-cruiser/node_modules/.bin/depcruise`.
