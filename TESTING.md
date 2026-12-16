@@ -6,6 +6,22 @@
 
 Review the [targets](HYPOTHESES.md) and [data handling rules](SECURITY.md) before running. Report aggregate findings in [RESULTS.md](RESULTS.md).
 
+## Fixture test questions
+
+These probes query tools directly on a synthetic repository. The [results matrix](docs/common-results.md) shows the outcome for each tool and probe.
+
+| Probe | Question |
+| --- | --- |
+| B01–B04 | How long until the index is ready? How much disk space, peak memory, and CPU time does indexing use? |
+| B05–B08 | Can the tool locate a named function? Can it identify direct dependencies, transitive dependencies, and reverse dependencies? |
+| B09–B10 | Given a Git diff, which files and applications are affected? |
+| B11–B13 | Does retrieval return the complete function source? How quickly does a repeated lookup return, and can it find a related function? |
+| B14–B17 | How soon do results reflect a removed or restored import, a deleted or moved file, a branch switch, or an uncommitted edit? |
+| B18–B19 | Does the index survive a restart? With networking disabled, are the initial and refreshed answers correct? |
+| B20 | Can the tool distinguish two repositories’ symbols and follow a dependency across their boundary? |
+| B21–B24 | Can it detect both edges of a cycle and resolve TypeScript aliases, dynamic imports, and linked workspace packages? |
+| B25 | Can symbol search reveal a definition in a Git-ignored file? |
+
 ## Pilot schedule
 
 Run `node src/runner.ts 42` with Node 24 to print the 45 planned runs as JSON. Record the seed and use the same schedule for reproduction. Each block contains one task and repetition with A–C in shuffled order.
@@ -28,13 +44,13 @@ Run A–C first. Add one row per additional tool and repeat the same baseline wh
 
 Open the linked prompts for T01–T05. Replace angle-bracket fields once per batch. For T05 specify the server version, dataset, permissions, and feature flags. Freeze all five prompts and fixtures before the first run. Keep the answer key and scoring checks outside the agent’s workspace.
 
-| ID | Task | How to verify |
+| ID | Engineering question or task | How to verify |
 | --- | --- | --- |
-| [T01](tasks/T01-shared-packages.md) | Find shared packages through manifest dependencies only. | Compare the package list and dependency paths with both applications’ manifests. |
-| [T02](tasks/T02-component-consumers.md) | List files using a selected React component directly or via re-exports. | Include literal dynamic imports. Exclude re-export-only files and indirect wrapper consumers. Flag computed paths separately. |
-| [T03](tasks/T03-impact-analysis.md) | Identify applications affected by a fixed Git diff. | Verify each dependency path and check for missed or unaffected apps. |
-| [T04](tasks/T04-index-creation.md) | Locate index creation in Compass. | Verify the UI entry point, handler, and database call. |
-| [T05](tasks/T05-execution-flow.md) | In Compass Electron, open the Indexes tab from Documents for a fixed local collection. | Pin server version, fixture, permissions, flags, and a fresh app launch. Compare calls through the first index listing with a recorded trace. |
+| [T01](tasks/T01-shared-packages.md) | Which internal packages do Compass Electron and Data Explorer Web share through manifest dependencies? | Compare the package list and dependency paths with both applications’ manifests. |
+| [T02](tasks/T02-component-consumers.md) | Which files use the selected React component, including through re-exports? | Include literal dynamic imports. Exclude re-export-only files and indirect wrapper consumers. Flag computed paths separately. |
+| [T03](tasks/T03-impact-analysis.md) | Which applications would this specific Git diff affect? | Verify each dependency path and check for missed or unaffected apps. |
+| [T04](tasks/T04-index-creation.md) | When a user creates an index in Compass Electron, which UI action, handler, and driver call perform the write? | Verify the UI entry point, handler, and database call. |
+| [T05](tasks/T05-execution-flow.md) | Which calls run when a user opens the Indexes tab from Documents, through the first listing of collection indexes? | Pin server version, fixture, permissions, flags, and a fresh app launch. Compare calls through the first index listing with a recorded trace. |
 | T06 | Review a patch containing known defects. | Count seeded defects found, missed, and false alarms. |
 | T07 | Select tests for a fixed change. | Count omitted tests known to catch the regression and extra tests outside the reviewed relevant set separately. |
 | T08 | Implement a small UI enhancement. | Check acceptance criteria, UI tests, and unintended changes. |
