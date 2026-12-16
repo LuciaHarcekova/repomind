@@ -27,7 +27,16 @@ New manifests save each mode’s ID, tool, version, label and capability profile
 - **Unscored** means the baseline or preceding change prevented evaluation.
 - Missing or duplicate scheduled results and conflicting versions stop report generation.
 
-[View the recorded comparison](common-results.md)
+## Three-tool comparison · 16 December 2026
+
+[Full results](common-results.md) · TypeScript fixture at `2008425` · Node 24.15.0 · macOS arm64
+
+- TokenSave matched the clean rebuild after a branch switch in 108 ms. Its delete, move and uncommitted edit checks timed out after 10 seconds. The other modes timed out on all four changes. Each change ran once per mode.
+- TokenSave and Memory Imports missed the initial workspace consumers in B14. Their automatic import removal checks remain unscored. All modes returned the expected candidates after explicit offline refresh with relative imports.
+- TokenSave had the lowest sampled peak RSS and the slowest repeated lookup. All three tools returned three correct repeat answers. TokenSave and Codebase Memory returned the full function body.
+- TokenSave impact is indirect evidence. Its adapter lacks verified forward dependencies, leaving B06–B07 and B20–B24 unsupported. All three B20 symbol controls matched, but the cross-repository edge was untested.
+
+The two-tool observations below are from 15 December 2026.
 
 ## Coverage
 

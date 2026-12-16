@@ -112,13 +112,13 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
 - [x] 8.1.3 Centralise [tool registration, versions and query modes](docs/tool-integrations.md#tool-registry).
 - [x] 8.1.4 [Run selected tools across the suite](docs/common-benchmarks.md#repeat-the-suite).
 - [x] 8.1.5 Generate [reports for any selection of tools](docs/common-benchmarks.md#reading-the-report).
-- [ ] 8.2 Integrate TokenSave.
+- [x] 8.2 Integrate TokenSave.
   - [x] 8.2.1 [Review installation, license and benchmark compatibility](docs/tool-integrations.md#tokensave).
   - [x] 8.2.2 Pin and verify the release in an isolated installation.
   - [x] 8.2.3 Discover MCP operations and verify response schemas.
   - [x] 8.2.4 Implement and register the adapter.
   - [x] 8.2.5 [Validate fixture correctness and rename previews](docs/correctness-results.md#tokensave-7191).
-  - [ ] 8.2.6 Run applicable benchmarks and update the comparison.
+  - [x] 8.2.6 Run applicable benchmarks and [update the comparison](docs/common-results.md).
 - [ ] 8.3 Integrate Dependency Cruiser.
 - [ ] 8.4 Integrate CodeGraph MCP.
 - [ ] 8.5 Integrate CodeScale MCP.
