@@ -92,7 +92,7 @@ The [matrix](../src/benchmark-capabilities.ts) maps each probe to required opera
 | Partial | The probe uses indirect evidence, such as calls for imports or file paths for affected apps. |
 | Unsupported | The selected mode lacks a required operation. |
 
-A mismatch or timeout remains a measured result. Both primary modes can attempt B01–B25. Memory Calls covers B14–B19 as a diagnostic mode. B25 checks symbol visibility only.
+A mismatch or timeout remains a measured result. Codebase Index and Codebase Memory can attempt B01–B25. Memory Calls covers B14–B19 as a diagnostic mode. B25 checks symbol visibility only.
 
 ## Tool registry
 
@@ -113,6 +113,12 @@ Run `npm run check:tokensave` after setup. The check starts `tokensave serve` in
 - Search returned the definition and two import references. Passing the definition ID to `tokensave_body` reproduced the full `normalize` source.
 - The check validates status, imports, impact and diff response fields. It checks rename parameters without executing a rename.
 - The unlinked workspace produced zero graph edges. The database module returned no dependencies despite importing shared. Verify module identifiers and linked workspaces before scoring dependency accuracy.
+
+### TokenSave adapter
+
+Run `npm run benchmark:retrieval -- --tools tokensave`. The adapter uses `tokensave_diff_context` for one-hop consumer candidates. These count as partial impact evidence. For B09–B10, RepoMind supplies the changed path from Git. Search and body queries use JSON and symbol IDs.
+
+B06–B07 and B20–B24 remain unsupported in the adapter pending verified forward edges. The boundary runner still checks sibling symbol isolation and ignored files.
 
 ### Benchmark plan
 

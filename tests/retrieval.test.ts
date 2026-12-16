@@ -1,3 +1,4 @@
+import { profiles } from '../src/benchmark-capabilities.ts'
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFileSync } from 'node:fs'
@@ -46,7 +47,7 @@ test('retrieval checks all nine cases and detects extra applications', async () 
       return { data, responseBytes: 120 }
     },
   }
-  const { results } = await retrieval({ kind: 'impact', adapter })
+  const { results } = await retrieval({ kind: 'impact', adapter, profile: profiles['codebase-index'] })
   assert.equal(lookups, 4)
   assert.deepEqual(results.map(r => r.test), ['B05','B06','B07','B08','B09','B10','B11','B12','B13'])
   for (const r of results) {

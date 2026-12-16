@@ -1,3 +1,4 @@
+import { benchmarkSupport } from './benchmark-capabilities.ts'
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -64,6 +65,7 @@ export async function boundaries(create: () => Tool) {
       await check('B20', 'local control', [dir + 'public.ts'], () => lookup(tool, 'localMarker'))
       await check('B20', 'foreign definition', [], () => lookup(tool, 'neighborMarker'))
       for (const [test, file, expected] of cases) {
+        if (benchmarkSupport(test, tool.profile).status === 'unsupported') continue
         await check(test, file, expected, () => dependencies(tool, 1, false, dir + file))
       }
       await check('B25', 'ignored definition', [], () => lookup(tool, 'excludedMarker'))

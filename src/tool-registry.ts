@@ -1,23 +1,32 @@
+import { join } from 'node:path'
+import { tokenSave } from './adapters/tokensave.ts'
 import type { Workspace } from './adapters/benchmark-adapter.ts'
 import { codebaseIndex } from './adapters/codebase-index.ts'
 import { codebaseMemory } from './adapters/codebase-memory.ts'
 import { profiles } from './benchmark-capabilities.ts'
-import { callsId, indexTool, memoryTool } from './tool-config.ts'
+import { callsId, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 
 export const primaryModes = [
   {
     id: indexTool.id, tool: indexTool, label: indexTool.name + ' · Impact',
     profile: profiles[indexTool.id],
-    create: () => ({ kind: 'impact', adapter: codebaseIndex() } as const),
+    create: () => ({ profile: profiles[indexTool.id], kind: 'impact', adapter: codebaseIndex() } as const),
     storage: ({ root }: Workspace) => indexTool.storage(root),
     daemon: undefined,
   },
   {
     id: memoryTool.id, tool: memoryTool, label: memoryTool.name + ' · Imports',
     profile: profiles[memoryTool.id],
-    create: () => ({ kind: 'imports', adapter: codebaseMemory() } as const),
+    create: () => ({ profile: profiles[memoryTool.id], kind: 'imports', adapter: codebaseMemory() } as const),
     storage: ({ cacheDir }: Workspace) => memoryTool.storage(cacheDir),
     daemon: memoryTool.command,
+  },
+  {
+    id: tokenSaveTool.id, tool: tokenSaveTool, label: tokenSaveTool.name + ' · Impact',
+    profile: profiles[tokenSaveTool.id],
+    create: () => ({ profile: profiles[tokenSaveTool.id], kind: 'impact', provider: 'tokensave', adapter: tokenSave() } as const),
+    storage: ({ root }: Workspace) => join(root, '.tokensave'),
+    daemon: undefined,
   },
 ] as const
 

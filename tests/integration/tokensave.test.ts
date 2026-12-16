@@ -1,3 +1,5 @@
+import { tokenSave } from '../../src/adapters/tokensave.ts'
+import { withAdapter } from '../../src/adapters/benchmark-adapter.ts'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -66,6 +68,24 @@ test('TokenSave discovers extended MCP tools and returns structured fixture data
       const impact = await query('impact', { symbol: 'normalize' })
       assert.equal(impact.matches[0].node_id, definition.id)
       assert.ok(Array.isArray(impact.matches[0].nodes))
+    })
+  })
+})
+
+test('TokenSave adapter preserves impact evidence across restarts', async () => {
+  await withScenario('E04', async workspace => {
+    const adapter = tokenSave()
+    await withAdapter(adapter, workspace, async session => {
+      const task = { kind: 'direct-importers', packageName: '@fixture/shared' } as const
+      for (const restart of [false, true]) {
+        if (restart) await adapter.restart()
+        const { result } = await session.query(task)
+        assert.equal(result.status, 'partial')
+        assert.equal(result.evidence, 'impact')
+        assert.ok(result.responseBytes > 0)
+      }
+      const missing = await session.query({ ...task, packageName: '@fixture/unknown' })
+      assert.equal(missing.result.status, 'unsupported')
     })
   })
 })

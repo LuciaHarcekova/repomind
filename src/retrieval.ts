@@ -1,3 +1,4 @@
+import { benchmarkSupport } from './benchmark-capabilities.ts'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -44,6 +45,7 @@ function text(value: unknown) {
 
 export async function lookup(tool: Tool, name: string) {
   if (tool.kind === 'impact') {
+    if ('lookup' in tool.adapter) return tool.adapter.lookup(name)
     const { data, responseBytes } = await tool.adapter.retrieve('find_symbol', { name, exact: true })
     return { files: rows(data.symbols).map(s => text(s.path)), responseBytes }
   }
@@ -55,6 +57,10 @@ export async function lookup(tool: Tool, name: string) {
 
 async function snippet(tool: Tool, name: string, root: string, qualified?: string) {
   if (tool.kind === 'impact') {
+    if ('body' in tool.adapter) {
+      if (!qualified) throw new Error('No unique symbol for TokenSave body')
+      return tool.adapter.body(qualified)
+    }
     const { data, responseBytes } = await tool.adapter.retrieve('search_code', { query: name, limit: 3, raw: true })
     return { snippets: rows(data.results).map(r => ({ file: text(r.path), code: text(r.snippet) })), responseBytes }
   }
@@ -73,6 +79,10 @@ export function scoreSource(snippets: { file: string; code: string }[], expected
 export async function dependencies(tool: Tool, depth: number, reverse: boolean, target = reverse ? shared : desktop) {
   if (!/^[\w./-]+$/.test(target)) throw new Error('Invalid graph path')
   if (tool.kind === 'impact') {
+    if ('affected' in tool.adapter) {
+      if (!reverse) throw new Error('Forward dependencies unavailable')
+      return tool.adapter.affected(target, depth)
+    }
     const { data, responseBytes } = await tool.adapter.retrieve('impact_of', { target, depth, direction: reverse ? 'up' : 'down' })
     return { files: rows(data.nodes).filter(n => n.distance === depth).map(n => text(n.path)), responseBytes }
   }
@@ -83,10 +93,15 @@ export async function dependencies(tool: Tool, depth: number, reverse: boolean, 
   return { files: rows(data.rows).map(row => text(row[0])), responseBytes }
 }
 
-async function diff(tool: Tool) {
-  const { data, responseBytes } = tool.kind === 'impact'
-    ? await tool.adapter.retrieve('impact_of_diff', { base_ref: 'HEAD', direction: 'up', depth: 2 })
-    : await tool.adapter.retrieve('detect_changes', { depth: 2 })
+async function diff(tool: Tool, root: string) {
+  if ('provider' in tool) {
+    const file = execFileSync('git', ['diff', '--name-only', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
+    if (file !== database) throw new Error('Unexpected TokenSave diff')
+    return tool.adapter.affected(file, 2)
+  }
+  const { data, responseBytes } = tool.kind === 'imports'
+    ? await tool.adapter.retrieve('detect_changes', { depth: 2 })
+    : await tool.adapter.retrieve('impact_of_diff', { base_ref: 'HEAD', direction: 'up', depth: 2 })
   if (data.truncated || data.impacted_has_more) throw new Error('Truncated impact response')
   if (!Array.isArray(data.changed_files) || !data.changed_files.includes(database)) throw new Error('Diff not detected')
   const files = tool.kind === 'impact' ? rows(data.affected_files).map(r => text(r.path)) : rows(data.impacted).map(r => text(r.file))
@@ -124,6 +139,7 @@ export async function retrieval(tool: Tool) {
       for (const [test, depth, reverse, expected] of [
         ['B06', 1, false, direct], ['B07', 2, false, indirect], ['B08', 1, true, graph.reverse['@fixture/shared']],
       ] as const) {
+        if (benchmarkSupport(test, tool.profile).status === 'unsupported') continue
         const { durationMs, result } = await measure(() => dependencies(tool, depth, reverse))
         // Compare separate one-hop requests without replacing the native two-hop score.
         let separateHops
@@ -138,7 +154,7 @@ export async function retrieval(tool: Tool) {
         results.push({ test, evidence: tool.kind, durationMs, responseBytes: result.responseBytes,
           score: evaluatePackages(expected.map(entry), result.files), separateHops })
       }
-      const { result, durationMs } = await measure(() => diff(tool))
+      const { result, durationMs } = await measure(() => diff(tool, root))
       const apps = graph.reverse['@fixture/database'].map(pkg => pkg.split('/')[1])
       results.push({ test: 'B09', durationMs, responseBytes: result.responseBytes,
         score: evaluatePackages(apps.map(app => 'apps/' + app + '/index.ts'), result.files) })

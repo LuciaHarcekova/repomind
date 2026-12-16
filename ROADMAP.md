@@ -116,7 +116,7 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
   - [x] 8.2.1 [Review installation, license and benchmark compatibility](docs/tool-integrations.md#tokensave).
   - [x] 8.2.2 Pin and verify the release in an isolated installation.
   - [x] 8.2.3 Discover MCP operations and verify response schemas.
-  - [ ] 8.2.4 Implement and register the adapter.
+  - [x] 8.2.4 Implement and register the adapter.
   - [ ] 8.2.5 Validate fixture correctness and rename previews.
   - [ ] 8.2.6 Run applicable benchmarks and update the comparison.
 - [ ] 8.3 Integrate Dependency Cruiser.

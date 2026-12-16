@@ -1,4 +1,4 @@
-import { callsId, indexTool, memoryTool } from './tool-config.ts'
+import { callsId, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 import type { Capabilities, Evidence } from './types/capabilities.ts'
 
 // Requirements describe how to attempt a probe. Correctness is scored after execution.
@@ -53,6 +53,7 @@ export const profiles = {
     ...shared, ...persistence, 'direct-importers': 'imports',
     dependencies: 'imports', transitive: 'imports', reverse: 'imports',
   },
+  [tokenSaveTool.id]: { ...shared, ...persistence, 'direct-importers': 'impact', reverse: 'impact' },
   [callsId]: { ...persistence, 'direct-importers': 'calls' },
 } as const satisfies Record<string, Profile>
 

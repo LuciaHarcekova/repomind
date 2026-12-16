@@ -21,7 +21,7 @@ test('only Memory includes its diagnostic calls mode', () => {
 
 test('comma-separated and repeated selections run once in registry order', () => {
   const args = ['--tools', 'codebase-memory,codebase-index', '--tools', 'codebase-memory']
-  assert.deepEqual(selectTools(args), selectTools([]))
+  assert.deepEqual(selectTools(args).ids, ['codebase-index', 'codebase-memory'])
 })
 
 test('invalid selections fail before execution', () => {
