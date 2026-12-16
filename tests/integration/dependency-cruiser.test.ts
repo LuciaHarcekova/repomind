@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { test } from 'node:test'
+import { withScenario } from '../../benchmarks/correctness/scenarios.ts'
+import type { Workspace } from '../../src/adapters/benchmark-adapter.ts'
+import { runJsonCli } from '../../src/clients/cli-client.ts'
+
+const command = resolve('.benchmark/dependency-cruiser/node_modules/.bin/depcruise')
+const rule = 'desktop-database'
+const desktop = 'apps/desktop/index.ts'
+const database = 'packages/database/index.ts'
+const expected = [
+  [desktop, 'packages/components/index.ts'],
+  [desktop, database],
+  ['apps/web/index.ts', 'packages/components/index.ts'],
+  ['packages/components/index.ts', 'packages/shared/index.ts'],
+  [database, 'packages/shared/index.ts'],
+]
+
+async function scan({ root, cacheDir }: Workspace) {
+  const config = join(cacheDir, 'rules.json')
+  writeFileSync(config, JSON.stringify({
+    forbidden: [{ name: rule, severity: 'warn', from: { path: '^apps/desktop/' }, to: { path: '^packages/database/' } }],
+    options: { tsConfig: { fileName: 'tsconfig.json' } },
+  }))
+  const { result } = await runJsonCli({ command, cwd: root, args: ['--config', config, '-T', 'json', 'apps', 'packages'] })
+  assert.ok(result && typeof result === 'object' && 'modules' in result && 'summary' in result)
+  assert.ok(result.summary && typeof result.summary === 'object' && 'violations' in result.summary)
+  assert.ok(Array.isArray(result.modules))
+  assert.ok(Array.isArray(result.summary.violations))
+  const resolved: string[][] = []
+  const unresolved: string[][] = []
+  for (const module of result.modules) {
+    for (const edge of module.dependencies) {
+      assert.equal(typeof edge.couldNotResolve, 'boolean')
+      const target = edge.couldNotResolve ? unresolved : resolved
+      target.push([module.source, edge.resolved])
+    }
+  }
+  return { resolved, unresolved, violations: result.summary.violations }
+}
+
+test('linked workspaces resolve all imports and flag only the forbidden edge', async () => {
+  await withScenario('E05', async workspace => {
+    const { resolved, unresolved, violations } = await scan(workspace)
+    assert.deepEqual(resolved.sort(), [...expected].sort())
+    assert.deepEqual(unresolved, [])
+    assert.equal(violations.length, 1)
+    assert.equal(violations[0].rule.name, rule)
+    assert.equal(violations[0].from, desktop)
+    assert.equal(violations[0].to, database)
+
+    writeFileSync(join(workspace.root, desktop), "import { heading } from '@fixture/components'\nexport const title = heading('Desktop')\n")
+    const clean = await scan(workspace)
+    assert.deepEqual(clean.violations, [])
+    assert.deepEqual(clean.unresolved, [])
+    assert.deepEqual(clean.resolved.sort(), expected.filter(([, to]) => to !== database).sort())
+  })
+})
+
+test('unlinked workspaces distinguish unresolved package names from resolved relative imports', async () => {
+  for (const id of ['E04', 'E03'] as const) {
+    await withScenario(id, async workspace => {
+      const { resolved, unresolved } = await scan(workspace)
+      const relative = (from: string) => id === 'E03' && from === database
+      assert.deepEqual(resolved, expected.filter(([from]) => relative(from)))
+      const names = expected.filter(([from]) => !relative(from)).map(([from, to]) => [from, '@fixture/' + to.split('/')[1]])
+      assert.deepEqual(unresolved.sort(), names.sort())
+    })
+  }
+})

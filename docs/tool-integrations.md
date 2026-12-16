@@ -139,6 +139,16 @@ Set `TOKENSAVE_TELEMETRY=off` to disable the shared counter. Version checks are 
 
 Run `npm run setup:dependency-cruiser` with Node 24. The local CLI is `.benchmark/dependency-cruiser/node_modules/.bin/depcruise`.
 
+Run `npm run check:dependency-cruiser` to verify version 18.9.1 on disposable TypeScript fixtures.
+
+| Scenario | Resolved file edges | Unresolved imports |
+| --- | ---: | ---: |
+| E04 · Unlinked workspaces | 0 | 5 |
+| E03 · One relative import | 1 | 4 |
+| E05 · Linked workspaces | 5 | 0 |
+
+A test rule flagged the desktop import of database in E05. Removing that import cleared the warning and preserved the other four edges. A clean rule report alone cannot establish that all imports resolved.
+
 ## CodeGraph MCP
 
 Run `npm run setup:codegraph-mcp`. The [StarQuant fork](https://github.com/StarQuant/codegraph-mcp) directs npm users to `@colbymchenry/codegraph`. We use the upstream package at the fork's declared version, 1.4.1. The installer skips agent configuration.
