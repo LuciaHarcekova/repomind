@@ -106,9 +106,15 @@ The [registry](../src/tool-registry.ts) pairs each query mode with a capability 
 
 Run `npm run setup:tokensave`. The installer verifies the [published SHA-256](https://api.github.com/repos/tokensave-dev/tokensave-cli/releases/tags/v7.19.1) before extraction and checks the binary version. The archive and executable stay under `.benchmark/tokensave/`. Setup leaves agent settings unchanged.
 
-### Planned MCP checks
+### MCP discovery
 
-Use a disposable home and checkout. Run `tokensave init`, then `tokensave serve`. Skip agent configuration. The [release guide](https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.1/README.md) lists only core operations by default. Call `tokensave_more` with `area=all`, then repeat `tools/list` before classifying support.
+Run `npm run check:tokensave` after setup. The check starts `tokensave serve` in a disposable E04 workspace with telemetry disabled. Version 7.19.1 exposed 12 operations initially and 91 after `tokensave_more` with `area=all` and a second `tools/list`.
+
+- Search returned the definition and two import references. Passing the definition ID to `tokensave_body` reproduced the full `normalize` source.
+- The check validates status, imports, impact and diff response fields. It checks rename parameters without executing a rename.
+- The unlinked workspace produced zero graph edges. The database module returned no dependencies despite importing shared. Verify module identifiers and linked workspaces before scoring dependency accuracy.
+
+### Benchmark plan
 
 | Probes | What to verify |
 | --- | --- |
