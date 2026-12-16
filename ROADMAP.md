@@ -114,7 +114,7 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
 - [x] 8.1.5 Generate [reports for any selection of tools](docs/common-benchmarks.md#reading-the-report).
 - [ ] 8.2 Integrate TokenSave.
   - [x] 8.2.1 [Review installation, license and benchmark compatibility](docs/tool-integrations.md#tokensave).
-  - [ ] 8.2.2 Pin and verify the release in an isolated installation.
+  - [x] 8.2.2 Pin and verify the release in an isolated installation.
   - [ ] 8.2.3 Discover MCP operations and verify response schemas.
   - [ ] 8.2.4 Implement and register the adapter.
   - [ ] 8.2.5 Validate fixture correctness and rename previews.

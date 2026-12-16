@@ -25,7 +25,8 @@
     "benchmark:boundaries": "node src/boundaries.ts",
     "benchmark:common": "node src/common-suite.ts",
     "repo:resolve": "node src/repository-manager.ts",
-    "repo:cache": "node src/repository-manager.ts --cache"
+    "repo:cache": "node src/repository-manager.ts --cache",
+    "setup:tokensave": "sh scripts/setup-tokensave.sh"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

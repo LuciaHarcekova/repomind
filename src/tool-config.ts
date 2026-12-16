@@ -8,10 +8,13 @@ export const memoryTool = { id: 'codebase-memory', name: 'Codebase Memory', vers
   command: resolve('.benchmark/cbm/codebase-memory-mcp'),
   storage: (home: string) => join(home, 'cbm'),
 } as const
+export const tokenSaveTool = { id: 'tokensave', name: 'TokenSave', version: '7.19.1',
+  command: resolve('.benchmark/tokensave/tokensave'),
+} as const
 export const callsId = 'codebase-memory-calls'
 
 if (import.meta.main) {
-  const tool = [indexTool, memoryTool].find(entry => entry.id === process.argv[2])
+  const tool = [indexTool, memoryTool, tokenSaveTool].find(entry => entry.id === process.argv[2])
   if (!tool) throw new Error('Unknown tool ID')
   console.log(tool.version)
 }

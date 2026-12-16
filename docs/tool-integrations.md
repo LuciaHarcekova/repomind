@@ -102,7 +102,11 @@ The [registry](../src/tool-registry.ts) pairs each query mode with a capability 
 
 ## TokenSave
 
-**Documentation review only.** Candidate [v7.19.1](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.19.1) uses the [MIT license](https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.1/LICENSE). For Apple Silicon, verify `tokensave-v7.19.1-aarch64-macos.tar.gz` against the [published SHA-256](https://api.github.com/repos/tokensave-dev/tokensave-cli/releases/tags/v7.19.1) before extraction.
+[TokenSave v7.19.1](https://github.com/tokensave-dev/tokensave-cli/releases/tag/v7.19.1) · [MIT](https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.1/LICENSE) · macOS on Apple Silicon
+
+Run `npm run setup:tokensave`. The installer verifies the [published SHA-256](https://api.github.com/repos/tokensave-dev/tokensave-cli/releases/tags/v7.19.1) before extraction and checks the binary version. The archive and executable stay under `.benchmark/tokensave/`. Setup leaves agent settings unchanged.
+
+### Planned MCP checks
 
 Use a disposable home and checkout. Run `tokensave init`, then `tokensave serve`. Skip agent configuration. The [release guide](https://github.com/tokensave-dev/tokensave-cli/blob/v7.19.1/README.md) lists only core operations by default. Call `tokensave_more` with `area=all`, then repeat `tools/list` before classifying support.
 
