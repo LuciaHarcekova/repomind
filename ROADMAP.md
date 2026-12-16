@@ -132,6 +132,9 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
   - [x] 8.4.5 Measure persistence, offline refresh and resource use.
   - [x] 8.4.6 [Compare five tools](docs/common-results.md).
 - [ ] 8.5 Integrate CodeScale MCP.
+  - [x] 8.5.1 [Verify MCP startup, indexing and symbol retrieval](docs/tool-integrations.md#codescale-mcp).
+  - [ ] 8.5.2 Register the adapter and map supported operations.
+  - [ ] 8.5.3 Check language support and run applicable fixture benchmarks.
 - [ ] 8.6 Integrate CodeGraph.
 - [ ] 8.7 Repeat the comparison and shortlist candidates.
 

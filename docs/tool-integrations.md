@@ -165,6 +165,10 @@ In the fixture check, the watcher warned about stale data two seconds after an e
 
 Run `npm run setup:codescale` on Apple Silicon with macOS command line tools. The installer verifies the local Go toolchain archive and builds [revision be019f25f081](https://github.com/syphon1c/code-scale-mcp/commit/be019f25f081fd7a44ede302cd274e4bc89689ed). Check the embedded Go module revision because the CLI reports `dev`.
 
+Set `CODE_INDEX_PATH` to an absolute, writable directory for each benchmark run. CodeScale opens its storage before accepting stdio connections. A storage error closes the connection and writes the cause to stderr.
+
+The pinned server exposed 15 MCP operations. On the TypeScript fixture, `index_folder` indexed five files and three symbols with AI summaries disabled. `search_symbols` found `normalize` in `packages/shared/index.ts`. Passing its ID to `get_symbol` returned the function body and signature but omitted the source file’s `export` keyword. The server exposed no direct importer query.
+
 ## CodeGraph
 
 Run `npm run setup:codegraph` on macOS with Apple Silicon. The installer verifies the [native server](https://github.com/codegraph-ai/CodeGraph/releases/tag/v0.21.0) under `.benchmark/codegraph/`. This is separate from the CodeGraph MCP npm package.
