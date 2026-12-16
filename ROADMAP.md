@@ -124,7 +124,13 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
   - [x] 8.3.2 Register the CLI adapter and separate unresolved imports from resolved edges.
   - [x] 8.3.3 [Validate direct importers and JSDoc detection](docs/correctness-results.md#dependency-cruiser-1891).
   - [x] 8.3.4 Run applicable benchmarks and [update the comparison](docs/common-results.md).
-- [ ] 8.4 Integrate CodeGraph MCP.
+- [x] 8.4 Integrate CodeGraph MCP.
+  - [x] 8.4.1 [Verify CLI and MCP operations](docs/tool-integrations.md#codegraph-mcp).
+  - [x] 8.4.2 Register the file dependents adapter.
+  - [x] 8.4.3 [Check fixture accuracy](docs/correctness-results.md#codegraph-mcp-141).
+  - [x] 8.4.4 Compare automatic updates with watching disabled.
+  - [x] 8.4.5 Measure persistence, offline refresh and resource use.
+  - [x] 8.4.6 [Compare five tools](docs/common-results.md).
 - [ ] 8.5 Integrate CodeScale MCP.
 - [ ] 8.6 Integrate CodeGraph.
 - [ ] 8.7 Repeat the comparison and shortlist candidates.

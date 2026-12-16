@@ -1,6 +1,6 @@
 # Dependency correctness results
 
-**All 63 paired answers reproduced. No operation found every direct importer across all seven scenarios.**
+**All 63 paired answers reproduced. In the initial comparison, no operation found every direct importer across all seven scenarios.**
 
 Two runs on 15 December 2026 used the [TypeScript fixture](../fixtures/README.md#correctness-scenarios) at `e076182`, Apple M2, macOS arm64, and Node 24.15.0. Each run used three fresh query modes with three repetitions per scenario. All 126 queries completed.
 
@@ -56,3 +56,7 @@ On 16 December 2026, `npm run benchmark:tools -- --tools dependency-cruiser` mat
 | E11, E12 | None | None |
 
 **JSDoc** · Run `npm run check:dependency-cruiser`. A JavaScript file referenced a TypeScript type through a JSDoc import. The default configuration and `parser: 'tsc'` alone missed the edge. Setting `detectJSDocImports: true` found it with or without an explicit parser setting. All four configurations preserved the five existing imports. This check is separate from runtime importer scoring.
+
+## CodeGraph MCP 1.4.1
+
+On 16 December 2026, file dependents matched the expected packages in **21/21 queries** across seven fixture scenarios. These are partial results. Symbol references and calls can include files outside the direct import set. The adapter rejects truncated lists.

@@ -157,6 +157,10 @@ The adapter keeps unresolved specifiers separate from file edges. A named import
 
 Run `npm run setup:codegraph-mcp`. The [StarQuant fork](https://github.com/StarQuant/codegraph-mcp) directs npm users to `@colbymchenry/codegraph`. We use the upstream package at the fork's declared version, 1.4.1. The installer skips agent configuration.
 
+Run `npm run check:codegraph-mcp` to compare automatic updates with `--no-watch`. The adapter runs `init`, checks `status --json`, then queries `codegraph_node` and `codegraph_search` over MCP. Explicit refresh uses `sync`. Restart timing includes a 250 ms daemon shutdown delay.
+
+In the fixture check, the watcher warned about stale data two seconds after an edit and then recovered. With watching disabled, the same query silently returned the old consumers until manual sync.
+
 ## CodeScale MCP
 
 Run `npm run setup:codescale` on Apple Silicon with macOS command line tools. The installer verifies the local Go toolchain archive and builds [revision be019f25f081](https://github.com/syphon1c/code-scale-mcp/commit/be019f25f081fd7a44ede302cd274e4bc89689ed). Check the embedded Go module revision because the CLI reports `dev`.

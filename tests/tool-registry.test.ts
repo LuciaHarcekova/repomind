@@ -15,7 +15,7 @@ test('each mode has a unique ID, matching evidence and fresh adapters', () => {
 })
 
 test('diagnostic calls reuse the Memory pin without duplicating resource measurements', () => {
-  assert.deepEqual(primaryModes.map(mode => mode.id), ['codebase-index', 'codebase-memory', 'tokensave', 'dependency-cruiser'])
+  assert.deepEqual(primaryModes.map(mode => mode.id), ['codebase-index', 'codebase-memory', 'tokensave', 'dependency-cruiser', 'codegraph-mcp'])
   assert.equal(modes.find(mode => mode.id === 'codebase-memory-calls')?.tool, primaryModes[1].tool)
 })
 

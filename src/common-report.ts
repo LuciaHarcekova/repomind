@@ -122,10 +122,10 @@ export function commonReport(path: string) {
       if (edit === undefined) throw new Error('Missing ' + change + ' for ' + mode.id)
       return describeEdit(edit ?? undefined)
     })
-  type Answer = Score | { status: 'unsupported' | 'error' }
+  type Answer = Score | { status: 'unsupported' | 'error' | 'stale' }
   function answer(s: Answer, id: string) {
     if (s && 'exact' in s && typeof s.exact === 'boolean') return s.exact ? 'Exact' : 'Mismatch'
-    if (s && 'status' in s && (s.status === 'unsupported' || s.status === 'error')) return s.status
+    if (s && 'status' in s && (s.status === 'unsupported' || s.status === 'error' || s.status === 'stale')) return s.status
     throw new Error('Missing offline answer for ' + id)
   }
   const offline = runs<{ sameTimestamp: boolean; initial: Answer; reopened: Answer; updated: Answer }>('offline')

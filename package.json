@@ -32,7 +32,8 @@
     "setup:codegraph-mcp": "sh scripts/setup-codegraph-mcp.sh",
     "setup:codescale": "sh scripts/setup-codescale.sh",
     "setup:codegraph": "sh scripts/setup-codegraph.sh",
-    "check:dependency-cruiser": "node --test tests/integration/dependency-cruiser.test.ts"
+    "check:dependency-cruiser": "node --test tests/integration/dependency-cruiser.test.ts",
+    "check:codegraph-mcp": "node --test tests/integration/codegraph-mcp.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"

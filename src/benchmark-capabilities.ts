@@ -1,4 +1,4 @@
-import { callsId, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
+import { callsId, graphMcpTool, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 import type { Capabilities, Evidence } from './types/capabilities.ts'
 
 // Requirements describe how to attempt a probe. Correctness is scored after execution.
@@ -58,6 +58,7 @@ export const profiles = {
     startup: 'duration', memory: 'bytes', cpu: 'cpu-time', 'direct-importers': 'imports',
     dependencies: 'imports', reverse: 'imports', transitive: 'imports', refresh: 'manual-refresh', snapshot: true,
   },
+  [graphMcpTool.id]: { ...shared, ...persistence, 'direct-importers': 'impact', reverse: 'impact' },
   [callsId]: { ...persistence, 'direct-importers': 'calls' },
 } as const satisfies Record<string, Profile>
 

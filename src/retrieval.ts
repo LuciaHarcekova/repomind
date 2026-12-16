@@ -59,7 +59,7 @@ export async function lookup(tool: SearchTool, name: string) {
 async function snippet(tool: SearchTool, name: string, root: string, qualified?: string) {
   if (tool.kind === 'impact') {
     if ('body' in tool.adapter) {
-      if (!qualified) throw new Error('No unique symbol for TokenSave body')
+      if (!qualified) throw new Error('No unique symbol for source retrieval')
       return tool.adapter.body(qualified)
     }
     const { data, responseBytes } = await tool.adapter.retrieve('search_code', { query: name, limit: 3, raw: true })
@@ -98,7 +98,7 @@ export async function dependencies(tool: Tool, depth: number, reverse: boolean, 
 async function diff(tool: SearchTool, root: string) {
   if ('provider' in tool) {
     const file = execFileSync('git', ['diff', '--name-only', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
-    if (file !== database) throw new Error('Unexpected TokenSave diff')
+    if (file !== database) throw new Error('Unexpected fixture diff')
     return tool.adapter.affected(file, 2)
   }
   const { data, responseBytes } = tool.kind === 'imports'

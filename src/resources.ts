@@ -72,7 +72,7 @@ export function storage(root: string) {
     const bytes = statSync(join(entry.parentPath, entry.name)).size
     cacheBytes += bytes
     const base = entry.name.replace(/-(wal|shm)$/, '')
-    if (base === 'index.sqlite' || base === 'tokensave.db' || base.endsWith('-fixture.db')) indexBytes += bytes
+    if (base === 'index.sqlite' || base === 'codegraph.db' || base === 'tokensave.db' || base.endsWith('-fixture.db')) indexBytes += bytes
   }
   if (!indexBytes) throw new Error('Project index not found')
   return { cacheBytes, indexBytes }

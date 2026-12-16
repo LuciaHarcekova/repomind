@@ -1,3 +1,4 @@
+import { codeGraphMcp } from './adapters/codegraph-mcp.ts'
 import { dependencyCruiser } from './adapters/dependency-cruiser.ts'
 import { join } from 'node:path'
 import { tokenSave } from './adapters/tokensave.ts'
@@ -5,7 +6,7 @@ import type { Workspace } from './adapters/benchmark-adapter.ts'
 import { codebaseIndex } from './adapters/codebase-index.ts'
 import { codebaseMemory } from './adapters/codebase-memory.ts'
 import { profiles } from './benchmark-capabilities.ts'
-import { callsId, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
+import { callsId, graphMcpTool, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 
 export const primaryModes = [
   {
@@ -34,6 +35,13 @@ export const primaryModes = [
     profile: profiles[cruiserTool.id],
     create: () => ({ profile: profiles[cruiserTool.id], kind: 'imports', snapshot: true, adapter: dependencyCruiser() } as const),
     storage: undefined, daemon: undefined,
+  },
+  {
+    id: graphMcpTool.id, tool: graphMcpTool, label: graphMcpTool.name + ' · Dependents',
+    profile: profiles[graphMcpTool.id],
+    create: () => ({ profile: profiles[graphMcpTool.id], kind: 'impact', provider: 'codegraph-mcp', adapter: codeGraphMcp() } as const),
+    storage: ({ root }: Workspace) => join(root, '.codegraph'),
+    daemon: graphMcpTool.daemon,
   },
 ] as const
 
