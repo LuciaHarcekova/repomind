@@ -27,9 +27,13 @@ New manifests save each mode’s ID, tool, version, label and capability profile
 - **Unscored** means the baseline or preceding change prevented evaluation.
 - Missing or duplicate scheduled results and conflicting versions stop report generation.
 
-## Five-tool comparison · 16 December 2026
+## Seven-tool comparison · 16 December 2026
 
-[Full results](common-results.md) · TypeScript fixture · Node 24.15.0 · macOS arm64
+The [current matrix](common-results.md) includes all seven tools. CodeGraph returned complete source, and CodeGraph MCP observed both import changes within 2.26 seconds. Both CodeGraph and CodeScale exposed the ignored definition. Timings reflect one synthetic workspace on macOS. See the [Compass validation](../RESULTS.md) for the separate real-repository check.
+
+## Previous five-tool comparison · 16 December 2026
+
+TypeScript fixture · Node 24.15.0 · macOS arm64
 
 - CodeGraph MCP recovered in about 2.25 seconds on all six live changes. Immediately after import removal and restoration, it returned outdated answers without warning. Each change ran once per mode.
 - TokenSave recovered after a branch switch in 91 ms. The other live modes timed out on all four B15–B17 changes.

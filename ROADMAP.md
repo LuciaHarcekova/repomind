@@ -136,7 +136,7 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
   - [x] 8.5.2 Register the adapter and map supported operations.
   - [x] 8.5.3 [Check language support and run applicable fixture benchmarks](docs/codescale-results.md).
 - [x] 8.6 Integrate CodeGraph.
-- [ ] 8.7 Repeat the comparison and shortlist candidates.
+- [x] 8.7 [Compare all seven tools](docs/common-results.md) and [shortlist candidates](PROPOSAL.md).
 
 ## Next milestones
 
