@@ -136,3 +136,7 @@ Run `npm run setup:dependency-cruiser` with Node 24. The local CLI is `.benchmar
 ## CodeGraph MCP
 
 Run `npm run setup:codegraph-mcp`. The [StarQuant fork](https://github.com/StarQuant/codegraph-mcp) directs npm users to `@colbymchenry/codegraph`. We use the upstream package at the fork's declared version, 1.4.1. The installer skips agent configuration.
+
+## CodeScale MCP
+
+Run `npm run setup:codescale` on Apple Silicon with macOS command line tools. The installer verifies the local Go toolchain archive and builds [revision be019f25f081](https://github.com/syphon1c/code-scale-mcp/commit/be019f25f081fd7a44ede302cd274e4bc89689ed). Check the embedded Go module revision because the CLI reports `dev`.

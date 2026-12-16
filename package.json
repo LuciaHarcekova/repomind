@@ -29,7 +29,8 @@
     "setup:tokensave": "sh scripts/setup-tokensave.sh",
     "check:tokensave": "node --test tests/integration/tokensave.test.ts",
     "setup:dependency-cruiser": "sh scripts/setup-dependency-cruiser.sh",
-    "setup:codegraph-mcp": "sh scripts/setup-codegraph-mcp.sh"
+    "setup:codegraph-mcp": "sh scripts/setup-codegraph-mcp.sh",
+    "setup:codescale": "sh scripts/setup-codescale.sh"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2"
