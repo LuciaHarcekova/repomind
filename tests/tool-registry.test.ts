@@ -9,13 +9,13 @@ test('each mode has a unique ID, matching evidence and fresh adapters', () => {
   for (const mode of modes) {
     const { kind, adapter } = mode.create()
     assert.equal(adapter.id, mode.id)
-    assert.equal(kind, mode.profile['direct-importers'])
+    assert.equal(kind, 'direct-importers' in mode.profile ? mode.profile['direct-importers'] : 'symbols')
     assert.notEqual(adapter, mode.create().adapter)
   }
 })
 
 test('diagnostic calls reuse the Memory pin without duplicating resource measurements', () => {
-  assert.deepEqual(primaryModes.map(mode => mode.id), ['codebase-index', 'codebase-memory', 'tokensave', 'dependency-cruiser', 'codegraph-mcp'])
+  assert.deepEqual(primaryModes.map(mode => mode.id), ['codebase-index', 'codebase-memory', 'tokensave', 'dependency-cruiser', 'codegraph-mcp', 'codescale'])
   assert.equal(modes.find(mode => mode.id === 'codebase-memory-calls')?.tool, primaryModes[1].tool)
 })
 

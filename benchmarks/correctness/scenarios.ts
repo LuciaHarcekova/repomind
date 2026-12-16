@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { cpSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { basename, join } from 'node:path'
 import type { Workspace } from '../../src/adapters/benchmark-adapter.ts'
 
@@ -17,7 +17,10 @@ export const scenarios = {
 export type ScenarioId = keyof typeof scenarios
 
 export async function withScenario<T>(id: ScenarioId, run: (workspace: Workspace) => Promise<T>) {
-  const cacheDir = realpathSync(mkdtempSync(join(tmpdir(), 'repomind-')))
+  // CodeScale rejects macOS system temporary directories for indexing.
+  const workspaces = fileURLToPath(new URL('../../.benchmark/workspaces/', import.meta.url))
+  mkdirSync(workspaces, { recursive: true })
+  const cacheDir = realpathSync(mkdtempSync(join(workspaces, 'repomind-')))
   const root = join(cacheDir, 'fixture')
   try {
     cpSync(new URL('../../fixtures/typescript-monorepo/', import.meta.url), root, {

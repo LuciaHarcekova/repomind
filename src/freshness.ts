@@ -117,7 +117,7 @@ if (import.meta.main) {
   const started = new Date().toISOString()
   const runs = []
   for (const { id, create, profile } of selectTools().modes) {
-    if ('snapshot' in profile) continue
+    if (!('direct-importers' in profile) || 'snapshot' in profile) continue
     const factory = () => create().adapter
     try {
       const run = await freshness(factory)

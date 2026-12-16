@@ -68,6 +68,7 @@ if (import.meta.main) {
   const runs = []
   for (const mode of selectTools().modes) {
     const { adapter } = mode.create()
+    if (!('refresh' in adapter)) continue
     try {
       const run = await checkPersistence(adapter)
       runs.push(run)

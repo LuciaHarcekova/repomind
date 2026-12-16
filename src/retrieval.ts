@@ -45,6 +45,7 @@ function text(value: unknown) {
 
 type SearchTool = Exclude<Tool, { snapshot: true }>
 export async function lookup(tool: SearchTool, name: string) {
+  if (tool.kind === 'symbols') return tool.adapter.lookup(name)
   if (tool.kind === 'impact') {
     if ('lookup' in tool.adapter) return tool.adapter.lookup(name)
     const { data, responseBytes } = await tool.adapter.retrieve('find_symbol', { name, exact: true })
@@ -57,6 +58,10 @@ export async function lookup(tool: SearchTool, name: string) {
 }
 
 async function snippet(tool: SearchTool, name: string, root: string, qualified?: string) {
+  if (tool.kind === 'symbols') {
+    if (!qualified) throw new Error('No unique symbol for source retrieval')
+    return tool.adapter.body(qualified)
+  }
   if (tool.kind === 'impact') {
     if ('body' in tool.adapter) {
       if (!qualified) throw new Error('No unique symbol for source retrieval')
@@ -78,6 +83,7 @@ export function scoreSource(snippets: { file: string; code: string }[], expected
 }
 
 export async function dependencies(tool: Tool, depth: number, reverse: boolean, target = reverse ? shared : desktop) {
+  if (tool.kind === 'symbols') throw new Error('Dependency queries unavailable')
   if (!/^[\w./-]+$/.test(target)) throw new Error('Invalid graph path')
   if (tool.kind === 'impact') {
     if ('affected' in tool.adapter) {
@@ -95,7 +101,7 @@ export async function dependencies(tool: Tool, depth: number, reverse: boolean, 
   return { files: rows(data.rows).map(row => text(row[0])), responseBytes }
 }
 
-async function diff(tool: SearchTool, root: string) {
+async function diff(tool: Exclude<SearchTool, { kind: 'symbols' }>, root: string) {
   if ('provider' in tool) {
     const file = execFileSync('git', ['diff', '--name-only', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
     if (file !== database) throw new Error('Unexpected fixture diff')
@@ -158,7 +164,7 @@ export async function retrieval(tool: Tool) {
         results.push({ test, evidence: tool.kind, durationMs, responseBytes: result.responseBytes,
           score: evaluatePackages(expected.map(entry), result.files), separateHops })
       }
-      if (!('snapshot' in tool)) {
+      if (!('snapshot' in tool) && tool.kind !== 'symbols') {
         const { result, durationMs } = await measure(() => diff(tool, root))
         const apps = graph.reverse['@fixture/database'].map(pkg => pkg.split('/')[1])
         results.push({ test: 'B09', durationMs, responseBytes: result.responseBytes,
