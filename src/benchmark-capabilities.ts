@@ -1,4 +1,4 @@
-import { scaleTool, callsId, graphMcpTool, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
+import { graphTool, scaleTool, callsId, graphMcpTool, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 import type { Capabilities, Evidence } from './types/capabilities.ts'
 
 // Requirements describe how to attempt a probe. Correctness is scored after execution.
@@ -59,6 +59,7 @@ export const profiles = {
     dependencies: 'imports', reverse: 'imports', transitive: 'imports', refresh: 'manual-refresh', snapshot: true,
   },
   [graphMcpTool.id]: { ...shared, ...persistence, 'direct-importers': 'impact', reverse: 'impact' },
+  [graphTool.id]: { startup: 'duration', memory: 'bytes', cpu: 'cpu-time', symbol: 'symbol-path', snippet: 'source' },
   [scaleTool.id]: { startup: 'duration', storage: 'bytes', memory: 'bytes', cpu: 'cpu-time',
     symbol: 'symbol-path', snippet: 'source' },
   [callsId]: { ...persistence, 'direct-importers': 'calls' },

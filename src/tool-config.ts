@@ -21,10 +21,13 @@ export const graphMcpTool = { id: 'codegraph-mcp', name: 'CodeGraph MCP', versio
 export const scaleTool = { id: 'codescale', name: 'CodeScale MCP', version: 'be019f25f081',
   command: resolve('.benchmark/codescale/code-scale-mcp'),
 } as const
+export const graphTool = { id: 'codegraph', name: 'CodeGraph', version: '0.21.0',
+  command: resolve('.benchmark/codegraph/codegraph-server'),
+} as const
 export const callsId = 'codebase-memory-calls'
 
 if (import.meta.main) {
-  const tool = [indexTool, memoryTool, tokenSaveTool, cruiserTool, graphMcpTool, scaleTool].find(entry => entry.id === process.argv[2])
+  const tool = [indexTool, memoryTool, tokenSaveTool, cruiserTool, graphMcpTool, scaleTool, graphTool].find(entry => entry.id === process.argv[2])
   if (!tool) throw new Error('Unknown tool ID')
   console.log(tool.version)
 }

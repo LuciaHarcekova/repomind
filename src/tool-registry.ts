@@ -1,3 +1,4 @@
+import { codeGraph } from './adapters/codegraph.ts'
 import { codeScale } from './adapters/codescale.ts'
 import { codeGraphMcp } from './adapters/codegraph-mcp.ts'
 import { dependencyCruiser } from './adapters/dependency-cruiser.ts'
@@ -7,7 +8,7 @@ import type { Workspace } from './adapters/benchmark-adapter.ts'
 import { codebaseIndex } from './adapters/codebase-index.ts'
 import { codebaseMemory } from './adapters/codebase-memory.ts'
 import { profiles } from './benchmark-capabilities.ts'
-import { scaleTool, callsId, graphMcpTool, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
+import { graphTool, scaleTool, callsId, graphMcpTool, cruiserTool, indexTool, memoryTool, tokenSaveTool } from './tool-config.ts'
 
 export const primaryModes = [
   {
@@ -49,6 +50,12 @@ export const primaryModes = [
     profile: profiles[scaleTool.id],
     create: () => ({ profile: profiles[scaleTool.id], kind: 'symbols', adapter: codeScale() } as const),
     storage: ({ cacheDir }: Workspace) => join(cacheDir, 'codescale'), daemon: undefined,
+  },
+  {
+    id: graphTool.id, tool: graphTool, label: 'CodeGraph · Structural symbols',
+    profile: profiles[graphTool.id],
+    create: () => ({ profile: profiles[graphTool.id], kind: 'symbols', adapter: codeGraph() } as const),
+    storage: undefined, daemon: undefined,
   },
 ] as const
 
