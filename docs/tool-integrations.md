@@ -172,3 +172,5 @@ The pinned server exposed 15 MCP operations. On the TypeScript fixture, `index_f
 ## CodeGraph
 
 Run `npm run setup:codegraph` on macOS with Apple Silicon. The installer verifies the [native server](https://github.com/codegraph-ai/CodeGraph/releases/tag/v0.21.0) under `.benchmark/codegraph/`. This is separate from the CodeGraph MCP npm package.
+
+CodeGraph 0.21.0 runs with `--mcp --graph-only`. The registered mode benchmarks structural function search and source retrieval using symbol locations. The security profile listed zero operations on this build. A cross-session memory probe could not store its initial record because the server reported an uninitialized memory manager. Run `node scripts/check-codegraph-memory.ts` to reproduce.
