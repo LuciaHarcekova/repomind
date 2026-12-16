@@ -18,6 +18,15 @@ The six scripts run sequentially. Each run saves a Markdown comparison and a man
 
 Regenerate a report from the repository root with `node src/common-report.ts .benchmark/common/<timestamp>/manifest.json`. Keep the referenced JSON files.
 
+## Reading the report
+
+New manifests save each mode’s ID, tool, version, label and capability profile. Columns follow the recorded order. Older manifests use the current registry and recorded resource versions.
+
+- **Unsupported** means the mode lacks a required operation.
+- **Partial evidence** flags indirect measurements, even when the answer matches.
+- **Unscored** means the baseline or preceding change prevented evaluation.
+- Missing or duplicate scheduled results and conflicting versions stop report generation.
+
 [View the recorded comparison](common-results.md)
 
 ## Coverage

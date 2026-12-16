@@ -76,7 +76,7 @@ Keep the [adapter lifecycle](../src/adapters/benchmark-adapter.ts), isolated wor
 | [Retrieval](../src/retrieval.ts) and [boundaries](../src/boundaries.ts) | Two concrete adapters determine MCP queries and response parsing. | Move symbol, dependency, snippet and diff translation into adapters. Keep fixtures and scoring shared. |
 | [Resources](../src/resources.ts) | The sampler requires macOS. | Each primary mode now supplies its storage path and optional daemon. |
 | [Suite](../src/common-suite.ts) | Six scripts run in sequence. | Use the [shared selection](common-benchmarks.md#repeat-the-suite) and create fresh adapters per run. |
-| [Common report](../src/common-report.ts) | Columns follow the selected tools and their registered modes. | Record selected IDs, versions and modes in the manifest. Match results by ID and mode. |
+| [Common report](../src/common-report.ts) | Columns follow the selected tools and their registered modes. | The manifest records each mode and version. Results match by mode ID. |
 
 Treat Codebase Memory Imports and Calls as two modes of one tool. Preserve separate scores. Calls and impact remain indirect evidence for direct imports.
 
