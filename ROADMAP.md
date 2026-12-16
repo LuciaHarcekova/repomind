@@ -122,7 +122,7 @@ The [checkout test](tests/repository-manager.test.ts) runs the same pin three ti
 - [ ] 8.3 Integrate Dependency Cruiser.
   - [x] 8.3.1 [Verify CLI output, workspace resolution and architectural rules](docs/tool-integrations.md#dependency-cruiser).
   - [x] 8.3.2 Register the CLI adapter and separate unresolved imports from resolved edges.
-  - [ ] 8.3.3 Validate direct importers and JSDoc detection.
+  - [x] 8.3.3 [Validate direct importers and JSDoc detection](docs/correctness-results.md#dependency-cruiser-1891).
   - [ ] 8.3.4 Run applicable benchmarks and update the comparison.
 - [ ] 8.4 Integrate CodeGraph MCP.
 - [ ] 8.5 Integrate CodeScale MCP.

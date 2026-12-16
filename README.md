@@ -39,7 +39,7 @@ Compare Codebase Index and Codebase Memory MCP on the same TypeScript repository
 | [CodeGraph](https://github.com/codegraph-ai/CodeGraph) | Trace call chains and retain context across sessions | Run the security analysis tools in the community edition |
 | [CodeGraph MCP](https://github.com/StarQuant/codegraph-mcp) | Keep a local graph in sync with edits | Reduce file reads for agents that never query the graph |
 | [CodeScale MCP](https://github.com/syphon1c/code-scale-mcp) | Retrieve individual symbols from TypeScript and 12 other languages | Extract symbols from Scala files |
-| [Dependency Cruiser](https://github.com/sverweij/dependency-cruiser) | Validate JavaScript and TypeScript dependencies | Detect [JSDoc imports](https://github.com/sverweij/dependency-cruiser/blob/main/doc/faq.md) without the TypeScript parser and explicit configuration |
+| [Dependency Cruiser](https://github.com/sverweij/dependency-cruiser) | Validate JavaScript and TypeScript dependencies | Detect [JSDoc imports](docs/correctness-results.md#dependency-cruiser-1891) with the default settings or the TypeScript parser alone |
 
 ## Potential impact
 

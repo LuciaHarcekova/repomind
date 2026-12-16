@@ -42,3 +42,17 @@ On 16 December 2026, `npm run benchmark:tools -- --tools tokensave` returned **6
 | E11, E12 | None | None |
 
 **Rename preview** · `npm run check:tokensave` targeted the shared `normalize` by symbol ID. The preview included **1/3 intended edits**. It renamed the definition in the diff, classified the import as text only and marked the call ambiguous. The unrelated definition and call were excluded from the diff. TokenSave reported it would refuse to apply the rename. All TypeScript files remained unchanged.
+
+## Dependency Cruiser 18.9.1
+
+On 16 December 2026, `npm run benchmark:tools -- --tools dependency-cruiser` matched **9/21 importer queries**. Each scenario ran three times. All 12 incomplete answers reported unresolved imports.
+
+| Scenario | Expected | Returned |
+| --- | --- | --- |
+| E01 | desktop | None |
+| E02, E04 | components, database | None |
+| E03 | components, database | database |
+| E05 | components, database | Both |
+| E11, E12 | None | None |
+
+**JSDoc** · Run `npm run check:dependency-cruiser`. A JavaScript file referenced a TypeScript type through a JSDoc import. The default configuration and `parser: 'tsc'` alone missed the edge. Setting `detectJSDocImports: true` found it with or without an explicit parser setting. All four configurations preserved the five existing imports. This check is separate from runtime importer scoring.

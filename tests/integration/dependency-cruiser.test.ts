@@ -2,10 +2,11 @@ import assert from 'node:assert/strict'
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { withScenario } from '../../benchmarks/correctness/scenarios.ts'
+import { scenarios, withScenario, type ScenarioId } from '../../benchmarks/correctness/scenarios.ts'
 import { withAdapter, type Workspace } from '../../src/adapters/benchmark-adapter.ts'
 import { runJsonCli } from '../../src/clients/cli-client.ts'
 
+import { groundTruth } from '../../src/ground-truth.ts'
 import { dependencyCruiser } from '../../src/adapters/dependency-cruiser.ts'
 import { cruiserTool } from '../../src/tool-config.ts'
 
@@ -21,11 +22,11 @@ const expected = [
   [database, 'packages/shared/index.ts'],
 ]
 
-async function scan({ root, cacheDir }: Workspace) {
+async function scan({ root, cacheDir }: Workspace, options: { parser?: 'tsc'; detectJSDocImports?: boolean } = {}) {
   const config = join(cacheDir, 'rules.json')
   writeFileSync(config, JSON.stringify({
     forbidden: [{ name: rule, severity: 'warn', from: { path: '^apps/desktop/' }, to: { path: '^packages/database/' } }],
-    options: { tsConfig: { fileName: 'tsconfig.json' } },
+    options: { ...options, tsConfig: { fileName: 'tsconfig.json' } },
   }))
   const { result } = await runJsonCli({ command, cwd: root, args: ['--config', config, '-T', 'json', 'apps', 'packages'] })
   assert.ok(result && typeof result === 'object' && 'modules' in result && 'summary' in result)
@@ -75,19 +76,40 @@ test('unlinked workspaces distinguish unresolved package names from resolved rel
 })
 
 test('adapter separates unresolved imports from resolved consumers', async () => {
-  for (const id of ['E03', 'E04', 'E05'] as const) {
+  for (const id of Object.keys(scenarios) as ScenarioId[]) {
     await withScenario(id, workspace => withAdapter(dependencyCruiser(), workspace, async session => {
-      const { result } = await session.query({ kind: 'direct-importers', packageName: '@fixture/shared' })
+      const packageName = scenarios[id].target
+      const reference = groundTruth(workspace.root)
+      assert.deepEqual(reference.unresolved, [])
+      const { result } = await session.query({ kind: 'direct-importers', packageName })
       assert.ok(result.status !== 'unsupported')
       assert.equal(result.evidence, 'imports')
-      if (id === 'E05') {
-        assert.equal(result.status, 'ok')
-        assert.deepEqual(result.packages, ['@fixture/components', '@fixture/database'])
+      if (['E01', 'E02', 'E03', 'E04'].includes(id)) {
+        assert.equal(result.status, 'partial', id)
+        assert.ok(result.reason.includes('→ ' + packageName))
+        assert.deepEqual(result.packages, id === 'E03' ? ['@fixture/database'] : [], id)
+        assert.notDeepEqual(result.packages, reference.reverse[packageName], id)
       } else {
-        assert.equal(result.status, 'partial')
-        assert.match(result.reason, /packages\/components\/index.ts → @fixture\/shared/)
-        assert.deepEqual(result.packages, id === 'E03' ? ['@fixture/database'] : [])
+        assert.equal(result.status, 'ok', id)
+        assert.deepEqual(result.packages, reference.reverse[packageName], id)
       }
     }))
   }
+})
+
+test('JSDoc detection requires the option even with the TypeScript parser', async () => {
+  await withScenario('E05', async workspace => {
+    const source = 'apps/web/types.js'
+    const target = 'packages/shared/types.ts'
+    writeFileSync(join(workspace.root, target), 'export type Label = string\n')
+    writeFileSync(join(workspace.root, source),
+      "/** @type {import('../../packages/shared/types.ts').Label} */\nexport const label = 'web'\n")
+    for (const options of [{}, { parser: 'tsc' }, { detectJSDocImports: true },
+      { parser: 'tsc', detectJSDocImports: true }] as const) {
+      const { resolved, unresolved } = await scan(workspace, options)
+      const edges = 'detectJSDocImports' in options ? [...expected, [source, target]] : [...expected]
+      assert.deepEqual(unresolved, [])
+      assert.deepEqual(resolved.sort(), edges.sort(), JSON.stringify(options))
+    }
+  })
 })
