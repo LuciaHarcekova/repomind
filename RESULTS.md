@@ -7,10 +7,27 @@
 | Codex configuration | Approx. elapsed | Time saved vs standard search | Input tokens | Input tokens saved | Answer |
 | --- | ---: | ---: | ---: | ---: | --- |
 | Standard repository search | 73 s | Baseline | 115,147 | Baseline | Correct |
-| Static package graph | 47 s | 26 s (≈36%) | 91,693 | 23,454 (20.4%) | Correct |
+| Static package graph | 47 s | 26 s (35.5%) | 91,693 | 23,454 (20.4%) | Correct |
 | Codebase Index configured | 53 s | 20 s (≈27%) | 94,368 | 20,779 (18.0%) | Correct |
 
 The static graph session consulted the graph. The Codebase Index session made zero MCP calls, so its lower totals cannot be attributed to the tool. Timing excludes initial index preparation. Input totals include provider-cached tokens. Actual charges and repeatable savings remain unmeasured. [Run conditions and output tokens](#public-compass-feasibility-runs)
+
+### How the values were calculated
+
+**One row = one fresh Codex session answering T04.** There were three sessions total, one per configuration, with no repetitions. Each row shows the usage for that entire session. All differences use the single standard-search session as the baseline.
+
+| Local run record | Input tokens | Of which cached | Output tokens | Elapsed before rounding |
+| --- | ---: | ---: | ---: | ---: |
+| `t04-a.jsonl` · Standard search | 115,147 | 94,033 | 1,996 | 72.740 s |
+| `t04-b.jsonl` · Static graph | 91,693 | 75,061 | 1,710 | 46.950 s |
+| `t04-c.jsonl` · Codebase Index configured | 94,368 | 78,011 | 2,072 | 53.048 s |
+
+- **Tokens.** Each local JSONL record contains one `turn.completed` event. The table reads `usage.input_tokens` directly. Its cached portion is `usage.cached_input_tokens`. Output tokens are reported separately.
+- **Time.** Approximate elapsed time is the log file’s last-write timestamp minus its creation timestamp. This includes agent reasoning and tool execution. Index setup happened beforehand, and other work overlapped on the machine.
+- **Static graph.** Input reduction = (115,147 − 91,693) / 115,147 = **20.4%**. Time reduction = (72.740 − 46.950) / 72.740 = **35.5%** using the displayed millisecond values, or about **26 seconds**.
+- **Codebase Index configured.** Input reduction = (115,147 − 94,368) / 115,147 = **18.0%**. Time reduction = (72.740 − 53.048) / 72.740 = **27.1%**, or about **20 seconds**. The trace recorded zero MCP calls.
+
+The whole-second summary rounds each duration and displays approximate percentages. The prompt, graph-use evidence, and cache conditions are described in [Public Compass feasibility runs](#public-compass-feasibility-runs).
 
 ## Reliability by task
 
