@@ -1,5 +1,27 @@
 # Results summary
 
+## Agent speed and token savings
+
+**Claude has no measured baseline or tool-assisted runs.** The available comparison used Codex on one public Compass task: trace index creation from the UI to the MongoDB driver. Each configuration ran once.
+
+| Codex configuration | Approx. elapsed | Time saved vs standard search | Input tokens | Input tokens saved | Answer |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Standard repository search | 73 s | Baseline | 115,147 | Baseline | Correct |
+| Static package graph | 47 s | 26 s (≈36%) | 91,693 | 23,454 (20.4%) | Correct |
+| Codebase Index configured | 53 s | 20 s (≈27%) | 94,368 | 20,779 (18.0%) | Correct |
+
+The static graph session consulted the graph. The Codebase Index session made zero MCP calls, so its lower totals cannot be attributed to the tool. Timing excludes initial index preparation. Input totals include provider-cached tokens. Actual charges and repeatable savings remain unmeasured. [Run conditions and output tokens](#public-compass-feasibility-runs)
+
+## Reliability by task
+
+| Task | Strongest observed result | Limit |
+| --- | --- | --- |
+| Keep dependency answers current after edits | **CodeGraph MCP** recovered on all six fixture changes in about 2.25 s each. First candidate to trial for live Compass edits. | Immediately after an edit it could silently return old data. Refresh on real Compass is untested. |
+| Find functions offline on Compass | **CodeGraph** returned exactly one expected file for each of three functions. CodeGraph MCP also found all three, with one extra candidate. | Three names at one commit. CodeGraph exposed an ignored definition in the separate fixture test. |
+| Identify dependency edges | **Dependency Cruiser** matched the direct, transitive, and reverse sets on the relative-import fixture. | Unresolved workspace imports limited accuracy in other scenarios. |
+
+All three agent sessions answered the same question correctly. Measuring reliability across engineering tasks still requires the controlled pilot. [Seven-tool results](docs/common-results.md) · [Pilot status](#what-is-missing)
+
 ## What did we measure on MongoDB Compass?
 
 | Question | Compass result |
