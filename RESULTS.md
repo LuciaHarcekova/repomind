@@ -17,13 +17,26 @@ The five-task, 45-run pilot is pending. It can compare Codex configurations acro
 
 ## Agent speed and token savings
 
-**Claude has one measured Configuration A run per model, and no tool-assisted (B/C) runs.** The available tool-assisted comparison still used Codex on one public Compass task: trace index creation from the UI to the MongoDB driver. Each configuration ran once. [Claude's own Configuration A observation follows the Codex table.](#claude-configuration-a-runs)
+**Every agent-level run executed so far, on one task (T04), side by side:**
 
-| Codex configuration | Approx. elapsed | Time saved vs standard search | Input tokens | Input tokens saved | Answer |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Standard repository search | 73 s | Baseline | 115,147 | Baseline | Correct |
-| Static package graph | 47 s | 26 s (35.5%) | 91,693 | 23,454 (20.4%) | Correct |
-| Codebase Index configured | 53 s | 20 s (≈27%) | 94,368 | 20,779 (18.0%) | Correct |
+| # | Agent / model | Configuration | Elapsed | Reported usage | Tool calls | Answer |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| 1 | Codex (`gpt-6.2-astra`) | A · Standard search | 73 s | 115,147 input tokens (94,033 cached) | unknown | Correct |
+| 2 | Codex (`gpt-6.2-astra`) | B · Static package graph | 47 s | 91,693 input tokens (75,061 cached) | unknown | Correct |
+| 3 | Codex (`gpt-6.2-astra`) | C · Codebase Index configured | 53 s | 94,368 input tokens (78,011 cached), 0 MCP calls recorded | unknown | Correct |
+| 4 | Claude Sonnet 5 | A · Standard search | 68.2 s | 49,230 tokens, combined total | 19 | Correct |
+| 5 | Claude Opus 5 | A · Standard search | 147.2 s | 58,550 tokens, combined total | 34 | Correct |
+
+**Read this table carefully before concluding anything is "best":**
+
+- **Only rows 1, 4, and 5 share a configuration** (A · standard search, no tool). Rows 2 and 3 have tool assistance Claude has never been given, so they aren't a fair comparison to either Claude row.
+- **"Reported usage" is not one unit.** Codex's number is input tokens only, split out from cache; Claude's number is one combined total the harness reports, with no input/output/cache split. Row 4 looking smaller than row 1 does **not** mean Claude used fewer input tokens — the two numbers measure different things. Don't subtract across agents.
+- **All five runs got the correct answer**, so this single task cannot distinguish accuracy between any of them — only speed, and only within the Configuration-A subset (rows 1, 4, 5), where Claude Sonnet 5 (68.2 s) was the fastest Configuration-A run, Codex standard search (73 s) next, and Claude Opus 5 (147.2 s) slowest — but each is **n = 1**, so this is a single observation per agent, not a reliable ranking.
+- No agent has been run more than once per configuration, and no agent (Claude or Codex) has been run on T01–T03 or T05. **There isn't enough data yet to declare a best model or approach** — that needs the 45-run pilot in [TESTING.md](TESTING.md#pilot-schedule).
+
+Full Codex run conditions, prompt, and methodology: [Public Compass feasibility runs](#public-compass-feasibility-runs). Full Claude run conditions and caveats: [Claude Configuration A runs](#claude-configuration-a-runs).
+
+### Codex detail
 
 The static graph session consulted the graph. The Codebase Index session made zero MCP calls, so its lower totals cannot be attributed to the tool. Timing excludes initial index preparation. Input totals include provider-cached tokens. Actual charges and repeatable savings remain unmeasured. [Run conditions and output tokens](#public-compass-feasibility-runs)
 
