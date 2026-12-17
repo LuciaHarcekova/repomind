@@ -1,5 +1,16 @@
 # Results summary
 
+## How much evidence is there?
+
+| Evidence | Sample and scoring | What it establishes |
+| --- | --- | --- |
+| [Full B01–B25 tool matrix](docs/common-results.md) | Seven tools on a synthetic TypeScript monorepo. Codebase Memory has two query modes. For B20–B25, the runner compared each returned path set with the expected set once per applicable query. [Returned paths](docs/boundary-observations.md) | Whether a specific tool operation handled that fixture. Unsupported cells have no correctness score. Partial evidence uses an indirect operation such as impact analysis. |
+| [Repeated dependency checks](docs/correctness-results.md) | In the initial comparison, two runs of seven scenarios × three modes × three queries yielded 126 answers. All 63 paired answers agreed across runs. | Repeatability on those inputs. An incorrect answer can also repeat. |
+| [Offline Compass lookup](#direct-compass-validation) | Two tools searched for three known functions at one pinned commit. | Both found all three expected files. Other tasks and repositories may behave differently. |
+| [Agent comparison](#agent-speed-and-token-savings) | One Compass task, one Codex session per setup. All three reached the correct driver call. | An observed difference on one task. There is no estimate of run-to-run variation or Claude performance. |
+
+The five-task, 45-run pilot is pending. It can compare Codex configurations across those tasks. A Claude comparison requires its own runs with the same prompts, permissions, and scoring rules.
+
 ## Agent speed and token savings
 
 **Claude has no measured baseline or tool-assisted runs.** The available comparison used Codex on one public Compass task: trace index creation from the UI to the MongoDB driver. Each configuration ran once.
