@@ -69,7 +69,7 @@ export function commonReport(path: string) {
     }
   }
 
-  const lines = ['# Common benchmark results', '', resources.started + ' · TypeScript monorepo fixture · macOS', '']
+  const lines = ['# B01–B25 results on the synthetic TypeScript fixture', '', resources.started + ' · TypeScript monorepo fixture · macOS', '']
   function tableRow(name: string, cells: string[]) {
     const clean = cells.map(cell => cell.replaceAll('|', '\|').replace(/[\r\n]+/g, ' '))
     lines.push('| ' + name + ' | ' + clean.join(' | ') + ' |')

@@ -5,7 +5,7 @@
 
 RepoMind will compare codebase intelligence tools on dependency accuracy, speed, and AI usage costs. The results will guide whether to adopt a tool, extend one, or build a new engine.
 
-[Agent speed and token savings](RESULTS.md#agent-speed-and-token-savings) · [Reliability by task](RESULTS.md#reliability-by-task) · [Milestones and roadmap](ROADMAP.md)
+[Benchmark results for the fixture and MongoDB Compass](RESULTS.md) · [Milestones and roadmap](ROADMAP.md)
 
 ## Why build RepoMind?
 

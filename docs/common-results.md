@@ -1,6 +1,8 @@
-# Common benchmark results
+# B01–B25 results on the synthetic TypeScript fixture
 
 2026-12-16T13:18:49.882Z · TypeScript monorepo fixture · macOS
+
+[All results, including the MongoDB Compass runs](../RESULTS.md)
 
 | Probe | Codebase Index · Impact 2.1.3 | Codebase Memory · Imports 0.13.0 | TokenSave · Impact 7.19.1 | Dependency Cruiser · CLI snapshot 18.9.1 | CodeGraph MCP · Dependents 1.4.1 | CodeScale MCP · Symbols be019f25f081 | CodeGraph · Structural symbols 0.21.0 | Codebase Memory · Calls 0.13.0 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
