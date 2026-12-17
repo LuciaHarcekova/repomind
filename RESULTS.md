@@ -1,5 +1,22 @@
 # Results summary
 
+## What did we measure on MongoDB Compass?
+
+| Question | Compass result |
+| --- | --- |
+| Can tools index Compass and find functions offline? | **Yes for CodeGraph and CodeGraph MCP.** With the tools installed, the pinned checkout cached locally, and IP networking blocked, each built a fresh index and found all three expected files. CodeGraph MCP returned one additional candidate for `extractCollectionStats`. |
+| Did the agent use fewer input tokens? | On T04, the static graph run used **23,454 fewer input tokens (20.4%)** than baseline. The Codebase Index configuration used **20,779 fewer (18.0%)**, but its trace recorded zero MCP calls. Each configuration ran once. |
+| Did all three agents find the correct answer? | Yes for T04. All traced the create-index action to the MongoDB driver write. |
+| What remains unmeasured on Compass? | Offline index refresh after edits, offline diff impact, token savings from the TokenSave tool, actual charges, and repeated accuracy and savings across tasks. |
+
+Reproduce the offline check on macOS with the pinned snapshot cached locally:
+
+```sh
+/usr/bin/sandbox-exec -f scripts/offline.sb node scripts/check-compass-symbols.ts
+```
+
+The token counts below came from separate online Codex sessions.
+
 ## Seven-tool fixture results
 
 | Question | Observed result |
